@@ -87,7 +87,7 @@ ${BOLD}Usage${RESET}:
   $PROGRAM [status] [--format table|json]
   $PROGRAM init [directory]
   $PROGRAM clone [-y] <git-url> [directory]
-  $PROGRAM new [-y] <branch>
+  $PROGRAM new [-y] <branch> [--from <branch>]
   $PROGRAM create [-y] [--tmux|--no-tmux] [#<pr-number>|<branch>|main]
   $PROGRAM tmux
   $PROGRAM version
@@ -95,7 +95,7 @@ ${BOLD}Usage${RESET}:
   $PROGRAM agent
   $PROGRAM worktree status [--format table|json]
   $PROGRAM worktree init [directory]
-  $PROGRAM worktree new <branch> [--tmux|--no-tmux]
+  $PROGRAM worktree new <branch> [--from <branch>] [--tmux|--no-tmux]
   $PROGRAM worktree create [#<pr-number>|<branch>|main] [--tmux|--no-tmux]
   $PROGRAM worktree tmux
   $PROGRAM worktree version
@@ -107,6 +107,7 @@ ${BOLD}Non-interactive options${RESET}:
   -f, --force     Force risky close operations (implies --yes for close)
   --tmux          Create a detached tmux session for new/create
   --no-tmux       Do not create a tmux session for new/create
+  --from <branch> Start new from this origin branch (default: the default branch)
 
 ${BOLD}Status table icons${RESET}:
   $(style "$GREEN" "✓")  Clean worktree
@@ -1163,9 +1164,9 @@ create_branch_worktree() {
 create_new_branch_worktree() {
 	base_dir=$1
 	branch=$2
+	source_branch=${3:-}
 	bare=$(bare_dir "$base_dir")
 	path=$(branch_path "$base_dir" "$branch")
-	remote=$(default_branch "$base_dir")
 
 	git check-ref-format --branch "$branch" >/dev/null 2>&1 || die "Invalid branch name: $branch"
 	[ ! -e "$path" ] || die "Path already exists: $path"
@@ -1178,8 +1179,23 @@ create_new_branch_worktree() {
 		die "Remote branch already exists: $branch"
 	fi
 
-	run_step "fetch default branch '$remote' from origin" git --git-dir="$bare" fetch origin "+refs/heads/$remote:refs/remotes/origin/$remote"
-	run_step "create new branch '$branch' worktree at '$path'" git --git-dir="$bare" worktree add -b "$branch" "$path" "origin/$remote"
+	if [ -n "$source_branch" ]; then
+		git check-ref-format --branch "$source_branch" >/dev/null 2>&1 || die "Invalid source branch name: $source_branch"
+		if git --git-dir="$bare" ls-remote --exit-code --heads origin "refs/heads/$source_branch" >/dev/null 2>&1; then
+			:
+		else
+			status=$?
+			if [ "$status" -eq 2 ]; then
+				die "Source branch not found on origin: $source_branch"
+			fi
+			die "Could not verify source branch '$source_branch' on origin (exit $status)."
+		fi
+	else
+		source_branch=$(default_branch "$base_dir")
+	fi
+
+	run_step "fetch source branch '$source_branch' from origin" git --git-dir="$bare" fetch origin "+refs/heads/$source_branch:refs/remotes/origin/$source_branch"
+	run_step "create new branch '$branch' worktree at '$path'" git --git-dir="$bare" worktree add -b "$branch" "$path" "origin/$source_branch"
 	run_step "push new branch '$branch' to origin" git -C "$path" push -u origin "$branch"
 }
 
@@ -1507,12 +1523,23 @@ cmd_create() {
 
 cmd_new() {
 	tmux_mode=prompt
+	source_branch=
 	while [ "$#" -gt 0 ]; do
 		case $1 in
 			-y|--yes) ASSUME_YES=1; shift ;;
 			-f|--force) FORCE=1; shift ;;
 			--tmux) tmux_mode=detached; shift ;;
 			--no-tmux) tmux_mode=none; shift ;;
+			--from)
+				[ "$#" -ge 2 ] && [ -n "$2" ] || die "--from requires a branch name."
+				source_branch=$2
+				shift 2
+				;;
+			--from=*)
+				source_branch=${1#--from=}
+				[ -n "$source_branch" ] || die "--from requires a branch name."
+				shift
+				;;
 			--) shift; break ;;
 			*) break ;;
 		esac
@@ -1521,19 +1548,31 @@ cmd_new() {
 
 	base_dir=$(find_base_dir)
 	branch=${1:-}
-	case ${2:-} in
-		--tmux) tmux_mode=detached ;;
-		--no-tmux) tmux_mode=none ;;
-		'') ;;
-		*) die "Unknown new option: $2" ;;
-	esac
+	[ "$#" -eq 0 ] || shift
+	while [ "$#" -gt 0 ]; do
+		case $1 in
+			--tmux) tmux_mode=detached; shift ;;
+			--no-tmux) tmux_mode=none; shift ;;
+			--from)
+				[ "$#" -ge 2 ] && [ -n "$2" ] || die "--from requires a branch name."
+				source_branch=$2
+				shift 2
+				;;
+			--from=*)
+				source_branch=${1#--from=}
+				[ -n "$source_branch" ] || die "--from requires a branch name."
+				shift
+				;;
+			*) die "Unknown new option: $1" ;;
+		esac
+	done
 	if [ -z "$branch" ]; then
 		branch=$(prompt_text "New branch")
 	fi
 
 	[ -n "$branch" ] || die "Branch name is required."
 
-	create_new_branch_worktree "$base_dir" "$branch"
+	create_new_branch_worktree "$base_dir" "$branch" "$source_branch"
 	created_path=$(branch_path "$base_dir" "$branch")
 
 	success "branch pushed to origin: $(style "$BOLD" "$branch")"
@@ -1661,7 +1700,7 @@ Run commands with explicit arguments so they do not need a terminal:
   $PROGRAM status --format json
   $PROGRAM init <directory>
   $PROGRAM clone --yes <git-url> <directory>
-  $PROGRAM new --yes <branch>
+  $PROGRAM new --yes <branch> [--from <origin-branch>]
   $PROGRAM create --yes <branch|#PR|main> --tmux
   $PROGRAM close --yes <branch|#PR|main>
 
@@ -1672,6 +1711,8 @@ Notes:
     (it also implies --yes).
   - Use --tmux when creating a worktree to create a detached tmux session
     without attaching the calling agent; use --no-tmux to disable it.
+  - Use --from <origin-branch> with new to start the new branch from that
+    origin branch; without it, new starts from the repository default branch.
   - Always provide a clone directory, branch, or target; omitted values may
     start a prompt or fzf selector and therefore read standard input.
   - tmux is interactive; do not run 'tmux' in automation unless a terminal
