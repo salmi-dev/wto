@@ -28,7 +28,7 @@ setup() {
 	[[ "$output" == *"wto v$VERSION - WorkTree Organizer"* ]]
 	[[ "$output" == *"wto [status] [--format table|json]"* ]]
 	[[ "$output" == *"wto init [directory]"* ]]
-	[[ "$output" == *"wto new [-y] <branch>"* ]]
+	[[ "$output" == *"wto new [-y] <branch> [--from <branch>]"* ]]
 	[[ "$output" == *"wto worktree version"* ]]
 	[[ "$output" == *"Status table icons"* ]]
 	[[ "$output" == *"✓  Clean worktree"* ]]
@@ -281,4 +281,168 @@ make_managed_repo() {
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"fatal: couldn't find remote ref refs/heads/no-such-branch"* ]]
 	[[ "$output" == *"error Failed to fetch branch 'no-such-branch' from origin (exit 128)."* ]]
+}
+
+make_new_branch_fixture() {
+	tmp=$1
+	make_managed_repo "$tmp"
+	git -C "$tmp/src" checkout -b next main >/dev/null 2>&1
+	printf 'next\n' >"$tmp/src/next.txt"
+	git -C "$tmp/src" add next.txt
+	git -C "$tmp/src" commit -m next >/dev/null
+	git -C "$tmp/src" push "$tmp/origin.git" next >/dev/null 2>&1
+	git --git-dir="$tmp/managed/.bare" fetch origin >/dev/null 2>&1
+	git --git-dir="$tmp/managed/.bare" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+}
+
+@test "new without --from starts from the default branch and pushes it" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+	bare="$tmp/managed/.bare"
+	main_sha=$(git --git-dir="$bare" rev-parse origin/main)
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --no-tmux
+
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$tmp/managed/feat/x" rev-parse HEAD)" = "$main_sha" ]
+	[ "$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/feat/x)" = "$main_sha" ]
+	[ "$(git --git-dir="$bare" config branch.feat/x.remote)" = origin ]
+}
+
+@test "new --from starts from the selected origin branch and pushes it" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+	bare="$tmp/managed/.bare"
+	next_sha=$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/next)
+	main_sha=$(git --git-dir="$bare" rev-parse origin/main)
+	[ "$next_sha" != "$main_sha" ]
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --from next --no-tmux
+
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$tmp/managed/feat/x" rev-parse HEAD)" = "$next_sha" ]
+	[ "$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/feat/x)" = "$next_sha" ]
+	[ "$(git --git-dir="$bare" config branch.feat/x.remote)" = origin ]
+	[ "$(git --git-dir="$bare" config branch.feat/x.merge)" = refs/heads/feat/x ]
+}
+
+@test "new accepts --from=<branch> and --from before the branch name" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+	next_sha=$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/next)
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/a --from=next --no-tmux
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$tmp/managed/feat/a" rev-parse HEAD)" = "$next_sha" ]
+
+	run env WTO_COLOR=never "$WTO" new --no-tmux --from next feat/b
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$tmp/managed/feat/b" rev-parse HEAD)" = "$next_sha" ]
+}
+
+@test "worktree new accepts --from" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+	next_sha=$(git --git-dir="$tmp/origin.git" rev-parse refs/heads/next)
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" worktree new feat/x --from next --no-tmux
+
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$tmp/managed/feat/x" rev-parse HEAD)" = "$next_sha" ]
+}
+
+@test "new --from with a missing origin branch fails without creating anything" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+	bare="$tmp/managed/.bare"
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --from does-not-exist --no-tmux
+
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Source branch not found on origin: does-not-exist"* ]]
+	[ ! -e "$tmp/managed/feat/x" ]
+	! git --git-dir="$bare" show-ref --verify --quiet refs/heads/feat/x
+	! git --git-dir="$tmp/origin.git" show-ref --verify --quiet refs/heads/feat/x
+}
+
+@test "new --from does not match a nested origin branch ending in the same name" {
+	tmp=$(mktemp -d)
+	make_managed_repo "$tmp"
+	git -C "$tmp/src" checkout -b feature/next main >/dev/null 2>&1
+	git -C "$tmp/src" push "$tmp/origin.git" feature/next >/dev/null 2>&1
+	git --git-dir="$tmp/managed/.bare" fetch origin >/dev/null 2>&1
+	git --git-dir="$tmp/managed/.bare" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+	bare="$tmp/managed/.bare"
+	! git --git-dir="$tmp/origin.git" show-ref --verify --quiet refs/heads/next
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --from next --no-tmux
+
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Source branch not found on origin: next"* ]]
+	[ ! -e "$tmp/managed/feat/x" ]
+	! git --git-dir="$bare" show-ref --verify --quiet refs/heads/feat/x
+	! git --git-dir="$tmp/origin.git" show-ref --verify --quiet refs/heads/feat/x
+}
+
+@test "new --from reports an unreachable origin as a verification failure, not a missing branch" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+	bare="$tmp/managed/.bare"
+	git --git-dir="$bare" config remote.origin.url "$tmp/no-such-origin.git"
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --from next --no-tmux
+
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Could not verify source branch 'next' on origin"* ]]
+	[[ "$output" != *"not found on origin"* ]]
+	[[ "$output" != *"no-such-origin"* ]]
+	[ ! -e "$tmp/managed/feat/x" ]
+	! git --git-dir="$bare" show-ref --verify --quiet refs/heads/feat/x
+	! git --git-dir="$tmp/origin.git" show-ref --verify --quiet refs/heads/feat/x
+}
+
+@test "new --from rejects a missing, empty, or invalid value without creating anything" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --from
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"--from requires a branch name."* ]]
+
+	run env WTO_COLOR=never "$WTO" new feat/x --from=
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"--from requires a branch name."* ]]
+
+	run env WTO_COLOR=never "$WTO" new feat/x --from "bad..name" --no-tmux
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Invalid source branch name: bad..name"* ]]
+
+	[ ! -e "$tmp/managed/feat/x" ]
+	! git --git-dir="$tmp/origin.git" show-ref --verify --quiet refs/heads/feat/x
+}
+
+@test "new still rejects unknown trailing options" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --bogus
+
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Unknown new option: --bogus"* ]]
+}
+
+@test "agent guide documents new --from" {
+	run env WTO_COLOR=never "$WTO" agent
+
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"new --yes <branch> [--from <origin-branch>]"* ]]
 }

@@ -52,7 +52,7 @@ Rules:
 ./wto [status] [--format table|json]
 ./wto init [directory]
 ./wto clone <git-url> [directory]
-./wto new <branch-name>
+./wto new <branch-name> [--from <origin-branch>]
 ./wto create [#123|branch-name|main]
 ./wto tmux
 ./wto version
@@ -98,7 +98,10 @@ branch data.
 
 Run `new` to create a local branch from the repository's default branch, push it
 to `origin` with upstream tracking, and create a worktree using the same path
-layout as `create`.
+layout as `create`. Use `--from <origin-branch>` (for example,
+`wto new feat/awesome-feature --from next`) to start from a different branch on
+`origin`; without it, the default branch is used. `new` fails before creating
+anything if the `--from` branch does not exist on `origin`.
 
 When `create` is run without a target, `fzf` shows candidates ordered by newest
 commit date first. Rows include the target, associated open PR number when
