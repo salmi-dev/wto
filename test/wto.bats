@@ -328,6 +328,23 @@ make_new_branch_fixture() {
 	[ "$(git --git-dir="$bare" config branch.feat/x.merge)" = refs/heads/feat/x ]
 }
 
+@test "new --no-push creates the worktree without pushing or tracking the branch" {
+	tmp=$(mktemp -d)
+	make_new_branch_fixture "$tmp"
+	bare="$tmp/managed/.bare"
+	main_sha=$(git --git-dir="$bare" rev-parse origin/main)
+
+	cd "$tmp/managed"
+	run env WTO_COLOR=never "$WTO" new feat/x --no-push --no-tmux
+
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$tmp/managed/feat/x" rev-parse HEAD)" = "$main_sha" ]
+	! git --git-dir="$tmp/origin.git" show-ref --verify --quiet refs/heads/feat/x
+	[ -z "$(git --git-dir="$bare" config branch.feat/x.remote)" ]
+	[ -z "$(git --git-dir="$bare" config branch.feat/x.merge)" ]
+	[[ "$output" != *"branch pushed to origin"* ]]
+}
+
 @test "new accepts --from=<branch> and --from before the branch name" {
 	tmp=$(mktemp -d)
 	make_new_branch_fixture "$tmp"

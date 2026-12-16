@@ -19,6 +19,7 @@ MAGENTA=
 # leading options after a subcommand.
 ASSUME_YES=0
 FORCE=0
+NO_PUSH=0
 
 use_color=0
 case ${WTO_COLOR:-auto} in
@@ -87,7 +88,7 @@ ${BOLD}Usage${RESET}:
   $PROGRAM [status] [--format table|json]
   $PROGRAM init [directory]
   $PROGRAM clone [-y] <git-url> [directory]
-  $PROGRAM new [-y] <branch> [--from <branch>]
+  $PROGRAM new [-y] <branch> [--from <branch>] [--no-push]
   $PROGRAM create [-y] [--tmux|--no-tmux] [#<pr-number>|<branch>|main]
   $PROGRAM tmux
   $PROGRAM version
@@ -1195,8 +1196,14 @@ create_new_branch_worktree() {
 	fi
 
 	run_step "fetch source branch '$source_branch' from origin" git --git-dir="$bare" fetch origin "+refs/heads/$source_branch:refs/remotes/origin/$source_branch"
-	run_step "create new branch '$branch' worktree at '$path'" git --git-dir="$bare" worktree add -b "$branch" "$path" "origin/$source_branch"
-	run_step "push new branch '$branch' to origin" git -C "$path" push -u origin "$branch"
+	if [ "$NO_PUSH" -eq 1 ]; then
+		run_step "create new branch '$branch' worktree at '$path'" git --git-dir="$bare" worktree add --no-track -b "$branch" "$path" "origin/$source_branch"
+	else
+		run_step "create new branch '$branch' worktree at '$path'" git --git-dir="$bare" worktree add -b "$branch" "$path" "origin/$source_branch"
+	fi
+	if [ "$NO_PUSH" -eq 0 ]; then
+		run_step "push new branch '$branch' to origin" git -C "$path" push -u origin "$branch"
+	fi
 }
 
 next_tmux_number() {
@@ -1540,6 +1547,7 @@ cmd_new() {
 				[ -n "$source_branch" ] || die "--from requires a branch name."
 				shift
 				;;
+			--no-push) NO_PUSH=1; shift ;;
 			--) shift; break ;;
 			*) break ;;
 		esac
@@ -1563,6 +1571,7 @@ cmd_new() {
 				[ -n "$source_branch" ] || die "--from requires a branch name."
 				shift
 				;;
+			--no-push) NO_PUSH=1; shift ;;
 			*) die "Unknown new option: $1" ;;
 		esac
 	done
@@ -1575,7 +1584,9 @@ cmd_new() {
 	create_new_branch_worktree "$base_dir" "$branch" "$source_branch"
 	created_path=$(branch_path "$base_dir" "$branch")
 
-	success "branch pushed to origin: $(style "$BOLD" "$branch")"
+	if [ "$NO_PUSH" -eq 0 ]; then
+		success "branch pushed to origin: $(style "$BOLD" "$branch")"
+	fi
 	success "worktree created at $(style "$BOLD" "$created_path")"
 
 	case $tmux_mode in
@@ -1700,7 +1711,7 @@ Run commands with explicit arguments so they do not need a terminal:
   $PROGRAM status --format json
   $PROGRAM init <directory>
   $PROGRAM clone --yes <git-url> <directory>
-  $PROGRAM new --yes <branch> [--from <origin-branch>]
+  $PROGRAM new --yes <branch> [--from <origin-branch>] [--no-push]
   $PROGRAM create --yes <branch|#PR|main> --tmux
   $PROGRAM close --yes <branch|#PR|main>
 

@@ -52,7 +52,7 @@ Rules:
 ./wto [status] [--format table|json]
 ./wto init [directory]
 ./wto clone <git-url> [directory]
-./wto new <branch-name> [--from <origin-branch>]
+./wto new <branch-name> [--from <origin-branch>] [--no-push]
 ./wto create [#123|branch-name|main]
 ./wto tmux
 ./wto version
@@ -65,7 +65,7 @@ The `worktree` namespace is also supported:
 ```sh
 ./wto worktree status [--format table|json]
 ./wto worktree init [directory]
-./wto worktree new <branch-name>
+./wto worktree new <branch-name> [--from <origin-branch>] [--no-push]
 ./wto worktree create [#123|branch-name|main]
 ./wto worktree tmux
 ./wto worktree version
@@ -101,7 +101,9 @@ to `origin` with upstream tracking, and create a worktree using the same path
 layout as `create`. Use `--from <origin-branch>` (for example,
 `wto new feat/awesome-feature --from next`) to start from a different branch on
 `origin`; without it, the default branch is used. `new` fails before creating
-anything if the `--from` branch does not exist on `origin`.
+anything if the `--from` branch does not exist on `origin`. Use `--no-push` to
+create the branch and worktree locally without pushing to `origin` or configuring
+upstream tracking.
 
 When `create` is run without a target, `fzf` shows candidates ordered by newest
 commit date first. Rows include the target, associated open PR number when
