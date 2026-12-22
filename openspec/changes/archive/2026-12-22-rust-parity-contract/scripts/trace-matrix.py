@@ -73,25 +73,34 @@ for d, l in reg.items():
     if 'PENDING' in l or 'PROVISIONAL' in l: errors.append(f'{d} must not read PENDING or PROVISIONAL: every decision is approved or a directive')
 if 'PROVISIONAL' in registry_text or re.search(r'\bPENDING\b', registry_text):
     errors.append('PROVISIONAL/PENDING wording is stale: all decisions D1-D10 are owner approved or a directive')
-# OQ-SAF-1 and OQ-JSON-1 stay open with no inferred answer; OQ-SES-1 is resolved by D2a
+# OQ-JSON-1 stays open with no inferred answer; OQ-SAF-1 is resolved by D1a and OQ-SES-1 by D2a
 dec04 = registry_text.split('### Requirement: R-DEC-04')[1].split('### Requirement:')[0]
-open_part, _, resolved_part = dec04.partition('is RESOLVED and is kept only for traceability')
+open_part, _, resolved_part = dec04.partition('are RESOLVED and are kept only for traceability')
 open_ids = set(re.findall(r'^\| (OQ-[A-Z]+-\d+) \|', open_part, re.M))
 resolved_ids = set(re.findall(r'^\| (OQ-[A-Z]+-\d+) \|', resolved_part, re.M))
-if open_ids != {'OQ-SAF-1', 'OQ-JSON-1'}:
-    errors.append(f'R-DEC-04 open list must be exactly OQ-SAF-1 and OQ-JSON-1, got {sorted(open_ids)}')
-if resolved_ids != {'OQ-SES-1'} or not re.search(r'^\| OQ-SES-1 \|.*RESOLVED by D2a', resolved_part, re.M):
-    errors.append('OQ-SES-1 must be the only entry in the R-DEC-04 resolved list, RESOLVED by D2a')
-if not re.search(r'^Status: OPEN for OQ-SAF-1 and OQ-JSON-1; OQ-SES-1 is RESOLVED by D2a', dec04, re.M):
-    errors.append('R-DEC-04 status must say OPEN for OQ-SAF-1 and OQ-JSON-1 and OQ-SES-1 RESOLVED by D2a')
+if open_ids != {'OQ-JSON-1'}:
+    errors.append(f'R-DEC-04 open list must be exactly OQ-JSON-1, got {sorted(open_ids)}')
+if resolved_ids != {'OQ-SAF-1', 'OQ-SES-1'}:
+    errors.append(f'R-DEC-04 resolved list must be exactly OQ-SAF-1 and OQ-SES-1, got {sorted(resolved_ids)}')
+if not re.search(r'^\| OQ-SES-1 \|.*RESOLVED by D2a', resolved_part, re.M):
+    errors.append('OQ-SES-1 must be RESOLVED by D2a in the R-DEC-04 resolved list')
+if not re.search(r'^\| OQ-SAF-1 \|.*RESOLVED by D1a', resolved_part, re.M):
+    errors.append('OQ-SAF-1 must be RESOLVED by D1a in the R-DEC-04 resolved list')
+if not re.search(r'^Status: OPEN for OQ-JSON-1; OQ-SAF-1 is RESOLVED by D1a and OQ-SES-1 is RESOLVED by D2a', dec04, re.M):
+    errors.append('R-DEC-04 status must say OPEN for OQ-JSON-1, OQ-SAF-1 RESOLVED by D1a, and OQ-SES-1 RESOLVED by D2a')
 for tid in ('T-DEL-07c', 'T-DEL-07d'):
     if all_tests.get(tid, ('', ''))[1] != 'planned #14':
         errors.append(f'{tid} must be planned #14 (OQ-SES-1 is resolved by D2a)')
 dec02 = registry_text.split('### Requirement: R-DEC-02')[1].split('### Requirement:')[0]
-if 'OQ-SES' in dec02 or re.search(r'blocked #\d+ OQ-SES', registry_text):
-    errors.append('R-DEC-02 and test statuses must not reference OQ-SES-1 as a blocker')
-for oq in ('OQ-SAF-1', 'OQ-JSON-1'):
-    if oq not in oqs: errors.append(f'{oq} must remain in the open-question register')
+if 'OQ-SES' in dec02 or 'OQ-SAF' in dec02 or re.search(r'blocked #\d+ OQ-(SES|SAF)', registry_text):
+    errors.append('R-DEC-02 and test statuses must not reference OQ-SES-1 or OQ-SAF-1 as a blocker (both resolved)')
+if 'OQ-JSON-1' not in dec02: errors.append('R-DEC-02 must name OQ-JSON-1 as the only blocking open question')
+for oq in ('OQ-SAF-1', 'OQ-JSON-1', 'OQ-SES-1'):
+    if oq not in oqs: errors.append(f'{oq} must remain in the open-question register (open or resolved, for traceability)')
+if all_tests.get('T-SAF-02d', ('', ''))[1] != 'planned #14':
+    errors.append('T-SAF-02d must be planned #14 (OQ-SAF-1 is resolved by D1a)')
+if all_tests.get('T-JSN-04b', ('', ''))[1] != 'blocked #13 OQ-JSON-1':
+    errors.append('T-JSN-04b must stay blocked #13 OQ-JSON-1 (OQ-JSON-1 is still open)')
 for tid, (desc, st) in all_tests.items():
     if st.startswith('blocked') and not re.search(r'OQ-[A-Z]+-\d+$', st):
         errors.append(f'{tid}: blocked status must name an open question (OQ-...), not an approved decision: {st!r}')
@@ -114,6 +123,26 @@ elif 'OWNER CLARIFICATION' not in d2a.group(0) or 'OWNER APPROVED' in d2a.group(
 if d2a:
     for word in ('attach', 'switch', '--tmux', 'default no'):
         if word not in d2a.group(0): errors.append(f'D2a row must state {word!r} (prompt y attaches/switches; explicit --tmux detached)')
+# D1a is the owner-approved clarification of D1 (OQ-SAF-1 resolution); D1 stays OWNER APPROVED and is about -y only
+d1a = re.search(r'^\| D1a \|.*$', registry_text, re.M)
+if not d1a: errors.append('D1a clarification row missing from register')
+elif 'OWNER CLARIFICATION' not in d1a.group(0) or 'OWNER APPROVED' in d1a.group(0) or 'OWNER DIRECTIVE' in d1a.group(0):
+    errors.append('D1a must be an OWNER CLARIFICATION (not OWNER APPROVED or OWNER DIRECTIVE)')
+if d1a:
+    for word in ('Abandon this worktree anyway?', 'default no', '`y`/`yes`', 'empty answer', 'end of input', '`-y` alone', '`-f` is explicit force', 'not recorded on #8'):
+        if word not in d1a.group(0): errors.append(f'D1a row must state {word!r}')
+if 'D1a' not in reg.get('D1', '') or 'not authorize abandoning' not in reg.get('D1', ''):
+    errors.append('D1 row must say -y does not authorize abandoning risky work and point to D1a for the interactive confirmation')
+saf01 = registry_text.split('### Requirement: R-SAF-01')[1].split('### Requirement:')[0]
+for word in ('does not authorize abandoning risky work', 'D1a', '`-f` remains the explicit force'):
+    if word not in saf01: errors.append(f'R-SAF-01 must state {word!r}')
+saf02 = registry_text.split('### Requirement: R-SAF-02')[1].split('### Requirement:')[0]
+for word in ('Abandon this worktree anyway?', 'D1a', 'default no', '`y`/`yes`', 'empty answer', 'end of input', 'Close aborted.', '`-f` is explicit force'):
+    if word not in saf02: errors.append(f'R-SAF-02 must state {word!r}')
+if not re.search(r'T-SAF-02d · planned #14 · .*Abandon this worktree anyway\?.*(`n`, `no`, an empty answer, and end of input abort)', saf02):
+    errors.append('T-SAF-02d must cover the Abandon prompt: y/yes proceed; n/no/empty/EOF abort')
+if not re.search(r'^\| OQ-SAF-1 \|.*Abandon this worktree anyway\?', resolved_part, re.M):
+    errors.append('OQ-SAF-1 resolution must state the retained Abandon this worktree anyway? prompt')
 d2_row = reg.get('D2', '')
 if 'not recorded on #8' not in d2_row or '(recorded;' in d2_row:
     errors.append('D2 status must say it is not recorded on #8 (recorded in this contract only), never a bare "recorded"')
