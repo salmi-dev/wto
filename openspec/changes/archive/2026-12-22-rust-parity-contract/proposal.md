@@ -1,0 +1,44 @@
+# Proposal
+
+## Why
+
+The Rust rewrite of `wto` (Project #3, issues #8–#26) has no authoritative statement of what "parity" with the shell `wto` means. The only spec is `new-branch-worktree`; most behavior is pinned only by `PLAN.md` prose and 24 Bats tests that skip `close`, `create`, `clone`, tmux, `fzf`, and PR data. Phase 1 issues (#9 harness, #10 characterization, #13/#14 parity implementation) need a stable contract, with a test ID or an explicit non-goal for every row, and a decisions register that separates owner-approved choices from open ones. Issue #8 is that contract.
+
+## What Changes
+
+- Add a set of behavior specs (grammar, terminal I/O and exit codes, status output/JSON, layout and naming, safety, delegation, decisions register, traceability) that define the parity contract for the Rust CLI against the shell oracle `wto` (v0.1.14 at `wto:6`).
+- Every requirement carries a stable requirement ID (`R-<AREA>-NN`) and either one or more stable test IDs (`T-<AREA>-NN<letter>`, marked `existing` or `planned #<issue>`) or an explicit non-goal ID (`NG-NN`). A traceability matrix lists them all.
+- Record the decisions register exactly as the owner has settled it (D3–D10 approved by the owner "as recommended" in the working conversation; not yet recorded on the issue #8 tracker):
+  - **D1 — OWNER APPROVED:** `close -y` alone never abandons dirty/unpushed work; it fails non-zero without mutation, and `-f` is required.
+  - **D2 — OWNER DIRECTIVE:** `new`/`create -y` does not implicitly create a session. Nothing more is decided (OQ-SES-1 records the open remainder).
+  - **D3–D10 — OWNER APPROVED (as recommended):** the `PLAN.md` §6 recommendations (meaning unchanged) are the approved behavior. D9: Linux x86_64 mandatory, macOS only after native CI passes, Windows excluded from Phase 1 and a follow-up after cutover. Requirements that depend on them are labelled `OWNER APPROVED (Dn, …)`.
+- Phase 1 retains `tmux` as the session tool, exactly as the shell oracle does (R-DEL-06); the contract adds no other session integration.
+- Record the owner's post-cutover follow-ups as durable notes (R-DEC-06, `PLAN.md` §6.1): **Rex support** (a future feature after cutover; Rex was only a work-session tooling choice, not a `wto` requirement) and **Windows support** (a post-cutover feature, excluded from Phase 1). Non-goals NG-10 and NG-11 carry them in the traceability matrix. Windows exclusion from Phase 1 is part of approved D9.
+- Record intentional divergences from the shell oracle (`DIV-D1`, `DIV-D2`) so the harness (#9) and differential tests (#16) can treat them as expected.
+
+Not changing: `wto`, `test/wto.bats`, CI workflows, and no Rust code or harness is written. `PLAN.md` is synchronized in the apply step (D2 directive; follow-up register; tmux retained for Phase 1 and later phases).
+
+## Capabilities
+
+### New Capabilities
+- `rust-parity-cli-grammar`: commands, aliases, flags, flag positions, selectors, usage errors, help/agent text.
+- `rust-parity-terminal-io`: TTY vs pipe behavior, color control, prompts/stdin, stdout/stderr split, exit codes, error format.
+- `rust-parity-status-output`: `status` table and JSON schema and value semantics.
+- `rust-parity-layout-naming`: base-dir discovery, directory layout, path sanitization, PR/main naming, default-branch detection, tmux session naming baseline.
+- `rust-parity-safety`: `close` risk handling (D1), confirmations, pre-mutation validation, partial failure, ordering of destructive steps.
+- `rust-parity-delegation`: boundaries with `git`, `gh`, `fzf`, and `tmux` (D2), argv-only invocation.
+- `rust-parity-decisions`: decisions register D1–D10, owner directives, divergence register, open-question register, post-cutover follow-up register, sign-off rules.
+- `rust-parity-traceability`: requirement→test/non-goal rules, status vocabulary, non-goals register, and the traceability matrix.
+
+### Modified Capabilities
+<!-- None. `new-branch-worktree` is referenced, not changed. -->
+
+## Impact
+
+- New files were authored only under the original change path `openspec/changes/rust-parity-contract/` (now archived at `openspec/changes/archive/2026-12-22-rust-parity-contract/`); the specs are now the canonical `openspec/specs/rust-parity-*/spec.md` (the issue's "merged under `openspec/specs/`" criterion).
+- Downstream: #9 and #10 consume the test IDs; the approved decisions D1, D3–D10 and the D2 directive no longer block #13/#14 (R-DEC-02); the open questions block only dependent behavior (OQ-SES-1 and OQ-SAF-1 for #14, OQ-JSON-1 for #13); D9 informs #11 and #24 and no longer blocks them; #23 consumes the non-goals. D1 is already recorded on #8; formal recording of the remaining D2–D10 approvals and full contract sign-off remain owner actions (R-DEC-05).
+- No code, dependency, or workflow change. `PLAN.md` is edited only in the apply step, for the D2 directive, the follow-up register, and tmux wording in future-phase text.
+
+## Out of Scope
+
+Implementing the Rust CLI or harness; changing shell behavior; resolving OQ-SES-1, OQ-SAF-1, or OQ-JSON-1 on the owner's behalf; Rex support and Windows support (post-cutover follow-ups, not designed here); editing or commenting on GitHub issue #8.

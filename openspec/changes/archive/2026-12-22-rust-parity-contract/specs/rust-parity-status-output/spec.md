@@ -1,0 +1,85 @@
+## ADDED Requirements
+
+### Requirement: R-JSN-01 JSON document shape
+`status --format json` (and piped `status`) SHALL write exactly one JSON object on a single line followed by a newline, with the keys `baseDir` (string, absolute path of the managed repository directory) then `worktrees` (array, in `git worktree list` order, excluding the bare repository). With no worktrees, `worktrees` SHALL be `[]`.
+
+Status: OWNER APPROVED (D8, approved as recommended: JSON is part of the hard contract).
+
+Verification:
+- T-JSN-01a · existing · "status is the default command and prints json when stdout is not a terminal"
+- T-JSN-01b · planned #13 · output parses as one JSON value, is one line plus newline, and key order is `baseDir`, `worktrees`
+- T-JSN-01c · planned #13 · bare repository entry is absent from `worktrees`
+
+#### Scenario: Single-line JSON
+- **WHEN** a managed repository has two worktrees and the user runs `wto status --format json`
+- **THEN** stdout is one line containing `{"baseDir":"…","worktrees":[{…},{…}]}`
+
+### Requirement: R-JSN-02 Worktree object keys and types
+Each `worktrees[]` element SHALL contain exactly these keys, in this order: `current` (boolean), `name` (string), `branch` (string), `remoteBranch` (string), `pr` (string), `prState` (string), `prUrl` (string), `tmuxSession` (string), `state` (string), `ahead` (integer), `behind` (integer), `path` (string). No other keys SHALL appear.
+
+Status: OWNER APPROVED (D8, approved as recommended). The key `tmuxSession` is the shell name and the Phase 1 baseline.
+
+Verification:
+- T-JSN-02a · planned #13 · key list, order, and value types match this requirement for every worktree
+- T-JSN-02b · existing · "status is the default command and prints json when stdout is not a terminal" (name, branch, remoteBranch, state keys)
+- T-JSN-02c · planned #13 · with a `tmux` stub reporting a session for a worktree path, `tmuxSession` holds that session name
+
+#### Scenario: Key set
+- **WHEN** the user runs `wto status --format json` in a fixture with one worktree
+- **THEN** the worktree object has the twelve keys above and `ahead` and `behind` are JSON numbers
+
+### Requirement: R-JSN-03 Value semantics
+Values SHALL follow the shell baseline: `name` is the worktree path relative to `baseDir` (`.` for `baseDir` itself); `branch` is the checked-out branch or `(detached)`; `remoteBranch` is the upstream if set, else `origin/<pr-head>` or `origin/<branch>` when that remote ref exists, else the PR head or `-`; `pr` is `#<n>` or `-`; `prState` is the GitHub state, `unknown` when a PR number is known without a state, or `-`; `prUrl` is the URL or the empty string; the session field is the session name or `-`; `state` is `missing` (path absent), `dirty` (porcelain status non-empty), or `clean`; `ahead` and `behind` are commit counts versus `remoteBranch`, and `0` when `state` is `missing` or no remote branch is known; `current` is true when the process working directory is the worktree path or inside it.
+
+Status: BASELINE.
+
+Verification:
+- T-JSN-03a · existing · "status is the default command and prints json when stdout is not a terminal" (clean, origin/main)
+- T-JSN-03b · planned #10 · dirty, missing-path, detached, ahead/behind, and no-upstream fixtures
+- T-JSN-03c · planned #10 · `pr` for a `<repo>-PR<n>` branch with `gh` unavailable is `#<n>` with `prState` `unknown`
+- T-JSN-03d · planned #13 · `current` true inside a nested subdirectory of exactly one worktree
+
+#### Scenario: Missing worktree path
+- **WHEN** a registered worktree directory has been deleted
+- **THEN** its object has `"state":"missing"`, `"ahead":0`, and `"behind":0`
+
+### Requirement: R-JSN-04 String escaping and validity
+String values SHALL be valid JSON. Backslash, double quote, tab, carriage return, and newline SHALL be escaped as `\\`, `\"`, `\t`, `\r`, `\n`. Behavior for other control characters is not defined by the shell oracle (it emits them raw) and SHALL be resolved by owner decision OQ-JSON-1 before the Rust output for such values is treated as contract.
+
+Status: BASELINE for the listed escapes; OPEN for other control characters (OQ-JSON-1).
+
+Verification:
+- T-JSN-04a · planned #13 · branch/path containing `"` and `\` yield parseable JSON with the original value
+- T-JSN-04b · blocked #13 OQ-JSON-1 · other control characters in names
+
+#### Scenario: Quote in value
+- **WHEN** a worktree path contains a double quote
+- **THEN** the emitted JSON parses and the decoded `path` equals the real path
+
+### Requirement: R-JSN-05 PR enrichment
+`status` SHALL look up PRs through `gh pr list --state all --limit 100`, scoped to the repository derived from `remote.origin.url` when derivable, and SHALL match a worktree by local branch or `pr/` head name. A `gh` failure or absence SHALL NOT fail `status`; PR fields SHALL fall back as in R-JSN-03.
+
+Status: OWNER APPROVED (D10, approved as recommended: preserve `gh` gating, host fallback, and `--limit 100`).
+
+Verification:
+- T-JSN-05a · planned #13 · stub `gh` returning one PR: `pr`, `prState`, `prUrl` populated for the matching worktree only
+- T-JSN-05b · planned #13 · stub `gh` failing: exit 0, PR fields use fallbacks
+- T-JSN-05c · planned #13 · stub `gh` records its argv: contains `--state all --limit 100`
+
+#### Scenario: gh failure
+- **WHEN** `gh pr list` exits non-zero
+- **THEN** `wto status --format json` still exits 0 and `pr` is `-` for branches without a `<repo>-PR<n>` name
+
+### Requirement: R-JSN-06 Table output
+`status --format table` SHALL write on stdout the banner, a `status <baseDir>` line, and a box-drawing table with a `here` column and a `worktree` column, showing per-row badges inline in the worktree column and the legend glyphs `✓` clean, `⚠` uncommitted changes, `✗` path missing, `↑N` ahead, `↓N` behind. Colors apply per R-TTY-03.
+
+Status: OWNER APPROVED (D8, approved as recommended: Bats-pinned strings are hard, exact column widths are free).
+
+Verification:
+- T-JSN-06a · existing · "status --format table prints a banner and box-drawing table"
+- T-JSN-06b · existing · "status table shows dirty and ahead badges inline in the worktree column"
+- T-JSN-06c · existing · "status table distinguishes the remote prefix and divergent local branch with color"
+
+#### Scenario: Table header
+- **WHEN** the user runs `wto status --format table`
+- **THEN** stdout contains `│ here │ worktree`

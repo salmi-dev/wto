@@ -1,10 +1,10 @@
 # wto Rust rewrite — authoritative plan
 
-Status: **authoritative plan of record** for the `salmi-dev/wto` Rust rewrite. Last updated 2026-12-22, revision 5: owner approved D1; the setup changes are committed and pushed to `origin/next` from a separate sibling worktree. D2–D10 and the complete parity contract remain open pending owner sign-off. Revision 2 reconciled the owner directive to isolate the rewrite from existing shell workflows; revision 1 added the `next` integration-branch policy.
+Status: **authoritative plan of record** for the `salmi-dev/wto` Rust rewrite. Last updated 2026-12-22, revision 8: the owner approved D3–D10 "as recommended" in the working conversation (this follows revision 7's D1 approval and D2 directive: `new`/`create -y` does not implicitly create a session); the setup changes were committed and pushed to `origin/next` from a separate sibling worktree. That conversation approval has **not** been recorded on the issue #8 tracker, and the full parity contract sign-off plus the open questions OQ-SES-1, OQ-SAF-1, and OQ-JSON-1 remain open. Phase 1 retains `tmux` as the session tool. Rex support and Windows support are post-cutover follow-up features (§6.1), not Phase 1 scope; the Rex-replaces-tmux wording of revision 6 was a mistaken assumption and is withdrawn. Revision 2 reconciled the owner directive to isolate the rewrite from existing shell workflows; revision 1 added the `next` integration-branch policy.
 
 - This file is the single source of truth for implementation. If it disagrees with a raw artifact in `.work/` or `.temp/`, this file wins. Raw advisor and council reports stay in `.work/` and are referenced below rather than copied.
 - GitHub tracking already exists: [Project #3 "wto Rust rewrite"](https://github.com/orgs/salmi-dev/projects/3), milestones P1–P6, and issues #8–#26 (mapping in §7). A local view of those issues is in root `todo.txt`, in standard todo.txt format for Tuxedo (§8.1).
-- **D1 is owner-approved:** `close -y` alone does not authorize abandoning dirty/unpushed work; it fails without mutation, and explicit `-f` is required. D2–D10 and the full parity contract remain open on issue [#8](https://github.com/salmi-dev/wto/issues/8); #14 remains blocked by its unresolved dependencies. See §6 and §11.
+- **D1 is owner-approved:** `close -y` alone does not authorize abandoning dirty/unpushed work; it fails without mutation, and explicit `-f` is required. **D2 is an owner directive** (§6): `new`/`create -y` does not implicitly create a session (nothing more is decided). Phase 1 retains `tmux`; Rex support and Windows support are post-cutover follow-ups (§6.1). **D3–D10 are owner-approved as recommended** (approved in conversation; not yet recorded on issue [#8](https://github.com/salmi-dev/wto/issues/8)). The open questions OQ-SES-1, OQ-SAF-1, and OQ-JSON-1 and the full parity contract sign-off remain open; the open questions block only the behavior that depends on them. #14 keeps its GitHub blocked-by set (#8, #10, #13) until the owner updates the tracker (D1 is already recorded on #8; the remaining D2–D10 recording and full contract sign-off are not). See §6 and §11.
 
 Labels: **[F]** fact verified in the repo, a live read-only GitHub query, or a cited note · **[P]** planner proposal · **[A]** assumption or unknown · **[D]** preserved dissent · **[O]** owner directive.
 
@@ -32,6 +32,7 @@ Labels: **[F]** fact verified in the repo, a live read-only GitHub query, or a c
   5. Performance.
   6. Council-proposed must-have phase: release, migration, and cutover.
 - **Non-scope [F]:** repository issues #1, #3, #4 (open) and #2, #5 (closed). These are not rewrite work and are not in Project #3. Any behavior change they imply for the rewrite goes through the decisions register (§6).
+- **Post-cutover follow-ups (not Phase 1) [O]:** Rex support and Windows support (§6.1).
 - **Not asserted:** that every external call must disappear. Phase 3 is evidence-gated, and "retained with documented reason" is a valid outcome.
 
 ## 2. Branch policy: `next` integration branch
@@ -47,8 +48,8 @@ All Rust-rewrite work, meaning every Project #3 issue (#8–#26), targets an int
 
 - **Issue PRs target `next`.** PR base = `next`, never `main`. The repo's default branch is `main` [F], so `gh pr create` and the web UI default to `main`. Pass `--base next` explicitly.
 - **`main` stays on the current shell `wto`** and keeps its current CI and auto-release behavior until Phase 6 sign-off (#26). No Rust code, Cargo files, harness changes, or workflow changes reach `main` before cutover.
-- **One cutover merge.** `next` is merged into `main` exactly once, at the Phase 6 GA cutover (#26). That happens only after the release-workflow gate (#24), the install/upgrade/rollback gate (#25), and the Phase 5 close (#22) are signed off, and after the remaining D2–D10 are signed off.
-- **Execution status:** the existing `sd-wto-main` worktree stays on `main` for hotfixes; `next` is checked out in the sibling `sd-wto-next` worktree. Setup changes in `.github/workflows/ci.yml`, `README.md`, `PLAN.md`, and `todo.txt` are committed and pushed to `origin/next`; `origin/main` is unchanged. Project #3's README and issue #8 record D1 approval; D2–D10 and the parity contract remain open, and #14 remains Blocked by #8, #10, and #13. The pre-existing `mise.toml` modification remains untouched and unstaged in `sd-wto-main`.
+- **One cutover merge.** `next` is merged into `main` exactly once, at the Phase 6 GA cutover (#26). That happens only after the release-workflow gate (#24), the install/upgrade/rollback gate (#25), and the Phase 5 close (#22) are signed off, and after the formal #8 recording of the remaining D2–D10 approvals (D3–D10 approved in conversation; D2 a directive; D1 is already recorded) and the parity contract sign-off are done.
+- **Execution status:** the existing `sd-wto-main` worktree stays on `main` for hotfixes; `next` is checked out in the sibling `sd-wto-next` worktree. Setup changes in `.github/workflows/ci.yml`, `README.md`, `PLAN.md`, and `todo.txt` are committed and pushed to `origin/next`; `origin/main` is unchanged. Project #3's README and issue #8 recorded D1 approval; D2–D10 and the parity contract were open on GitHub at that time (historical: the later D2 directive and the D3–D10 approvals are recorded in §6 and not yet on GitHub), and #14 remains Blocked by #8, #10, and #13 in the tracker. The pre-existing `mise.toml` modification remains untouched and unstaged in `sd-wto-main`.
 
 **Interpretation [P]:** the policy covers rewrite work only.
 - Out-of-scope shell fixes on `main` (e.g. issues #1/#3/#4, if anyone works them) remain possible.
@@ -117,7 +118,7 @@ The owner-directed isolation change is committed on `next`; the `main` branch is
 
 - Created local `next` from `origin/main` at `fc50e9d57c3e66ad3bb0f161165d128d7868b2b4` and initially published `origin/next` at the same commit.
 - Committed the first-PR setup changes to `.github/workflows/ci.yml`, `README.md`, `PLAN.md`, and `todo.txt`, then pushed them to `origin/next`. The workflow filter excludes PRs based on `next` while retaining `push: branches: [main]` and the existing job/check name.
-- Updated Project #3's README and issue #8 for owner approval of D1. D2–D10 and the parity contract remain open. #8 and #14 remain Blocked for their current unresolved reasons; #14's native blocked-by set remains #8, #10, and #13.
+- Updated Project #3's README and issue #8 for owner approval of D1. D2–D10 and the parity contract were open on GitHub at that time (historical; later D2 directive and D3–D10 approvals: §6). This revision does not change the tracker: #8 and #14 stay Blocked there until the owner records the approvals and sign-off; #14's native blocked-by set remains #8, #10, and #13.
 - `auto-release.yml`, `copilot-setup-steps.yml`, unrelated issues, milestones, rulesets, and unrelated project fields were not changed. The pre-existing `mise.toml` modification was not edited, staged, or committed. `todo.txt` remains standard todo.txt syntax and `@next` context.
 - Detailed local and GitHub verification is recorded in `.work/d1-approval-next-push-report.md` and `.temp/d1-approval-next-push-audit.md`.
 
@@ -141,7 +142,7 @@ The owner-directed isolation change is committed on `next`; the `main` branch is
   - `gh pr list` uses `--limit 100`.
 - [F] **Safety discrepancy (D1/D2).**
   - `confirm` auto-approves when `ASSUME_YES=1`. So `close -y` on dirty or unpushed work also approves "Abandon anyway?" and removes the worktree with `--force`. This contradicts `wto agent`, which says `--force` is what abandons (`wto:214-221`, `1708-1711`, `1763-1810`).
-  - `new`/`create -y` without a tmux flag auto-attaches (`wto:1513-1521`, `1580-1589`).
+  - Shell oracle: `new`/`create -y` without a tmux flag auto-attaches a tmux session (`wto:1513-1521`, `1580-1589`). The Rust rewrite diverges by owner directive D2: `-y` does not implicitly create a session (§6).
 - [F] **Tests.**
   - `test/wto.bats` has 24 tests. None cover successful `close`, `create`, `clone`, `tmux`, `fzf`, or PR data.
   - `WTO` is hard-coded to `$REPO_ROOT/wto`, and `VERSION` is read by running `sed` on that file. The harness must be parameterized (#9); "unmodified Bats" is incorrect.
@@ -157,7 +158,7 @@ The owner-directed isolation change is committed on `next`; the `main` branch is
 All phase work lands on `next` (§2).
 
 ### Phase 1 — Delegated feature parity (first gate: contract + characterization)
-- **Purpose:** a single Rust binary that delegates to `git`/`gh`/`fzf`/`tmux` through one argv-only process runner (no `sh -c`). `awk`/`sed`/`mktemp` are not carried forward; `std` does that work.
+- **Purpose:** a single Rust binary that delegates to `git`/`gh`/`fzf`/`tmux` through one argv-only process runner (no `sh -c`). Phase 1 retains `tmux`, as the shell oracle does. `awk`/`sed`/`mktemp` are not carried forward; `std` does that work.
 - **First gate (inside Phase 1, not a "Phase 0"):** the parity contract, the decisions register, a binary-agnostic harness, and characterization tests run against the shell oracle.
 - **Exit evidence:**
   - Every parity-matrix cell is either covered by a test or listed as a non-goal.
@@ -225,7 +226,7 @@ All phase work lands on `next` (§2).
   - Clean-runner installs pass without Rust.
   - Upgrade (shell → RC) and rollback (→ `wto-sh`) are rehearsed with no data conversion.
   - The docs list the divergences, and the RC soak, shell EOL policy, and cutover checklist (§2.3 items 5–6) are complete.
-- **Optional, not GA blockers:** Homebrew/crates.io, completions, man page, SBOM/signing, Windows.
+- **Optional, not GA blockers:** Homebrew/crates.io, completions, man page, SBOM/signing. Windows support is a post-cutover follow-up (§6.1).
 
 ## 5. Dependencies
 
@@ -234,26 +235,40 @@ All phase work lands on `next` (§2).
 - **Parallelizable:** #8/#9/#11 first, then #12. #23 runs alongside Phase 1. #24 and #25 run alongside Phases 2–5.
 - **Owner gates:**
   - D1 is approved on #8.
-  - D2–D10 and the full parity contract remain to be signed off on #8; #14 remains blocked on the unresolved contract/decisions and other dependencies.
+  - D3–D10 are approved by the owner as recommended (in conversation); D2 is a recorded directive. D1 is already recorded on #8; formal recording of D2–D10 there (D3–D10 approved in conversation; D2 a directive) and sign-off of the full parity contract remain owner actions. OQ-SES-1, OQ-SAF-1, and OQ-JSON-1 are open and block only the behavior that depends on them. #14 stays blocked in the tracker on #8 and its other dependencies (#10, #13).
   - A Phase 4 waiver needs an owner decision on #20.
   - The cutover merge needs Phase 6 sign-off on #26.
 
 ## 6. Decisions register (sign-off on #8)
 
-| ID | Decision | Recommendation [P] | Status | Blocks |
+| ID | Decision | Approved behavior [P] | Status | Affects |
 |---|---|---|---|---|
 | **D1** | `close -y` on dirty/unpushed work (**safety**) | `-y` accepts the summary only. Abandoning risky work requires `-f`; `-y` alone fails non-zero with no mutation. This is a documented intentional divergence. | **OWNER APPROVED** | #14 |
-| D2 | `new`/`create -y` without a tmux flag | Non-interactive `-y` must not attach. Owner picks between "no session" and "require explicit `--tmux`". | Pending with the #8 contract | #14 |
-| D3 | Usage-error exit code | Keep 1 (configure clap; do not use its default of 2) | Pending with the #8 contract | #13 |
-| D4 | `WTO_COLOR=auto` TTY awareness | Keep shell behavior in Phase 1. [D] Compatibility prefers TTY-aware. | Pending with the #8 contract | #13 |
-| D5 | Flag positions, `worktree clone`, per-subcommand `--help` | Strict superset: every valid shell invocation still works | Pending with the #8 contract | #13 |
-| D6 | Partial failure (rejected push, interrupted clone/close) | Preserve current behavior with no silent atomicity. Report completed steps and how to recover. | Pending with the #8 contract | #14 |
-| D7 | `close` tmux-kill ordering | Preserve, and revalidate session identity before killing. [D] Integrations prefers killing after removal. | Pending with the #8 contract | #14 |
-| D8 | Text fidelity | Hard contract: JSON, exit codes, stream split, layout, Bats-pinned strings | Pending with the #8 contract | #13 |
-| D9 | Platforms | Linux x86_64 is mandatory. macOS only once native CI passes. No Windows. | Pending with the #8 contract | #11, #24 |
-| D10 | fetch-before-picker, `gh` gating/host fallback, `--limit 100` | Preserve all three in Phase 1 | Pending with the #8 contract | #14 |
+| D2 | `new`/`create -y` without a session flag | **Owner directive:** `-y` does not implicitly create a session. Exactly that; anything beyond it is not decided (OQ-SES-1). Shell oracle behavior (creating and attaching a tmux session under `-y`) is unchanged and recorded as an intentional divergence. | **OWNER DIRECTIVE** (recorded; formal sign-off with the #8 contract) | #14 (explicit session request behavior: OQ-SES-1) |
+| D3 | Usage-error exit code | Keep 1 (configure clap; do not use its default of 2) | **OWNER APPROVED** (as recommended) | #13 |
+| D4 | `WTO_COLOR=auto` TTY awareness | Keep shell behavior in Phase 1. [D] Compatibility prefers TTY-aware (not adopted). | **OWNER APPROVED** (as recommended) | #13 |
+| D5 | Flag positions, `worktree clone`, per-subcommand `--help` | Strict superset: every valid shell invocation still works | **OWNER APPROVED** (as recommended) | #13 |
+| D6 | Partial failure (rejected push, interrupted clone/close) | Preserve current behavior with no silent atomicity. Report completed steps and how to recover. | **OWNER APPROVED** (as recommended) | #14 |
+| D7 | `close` tmux-kill ordering | Preserve, and revalidate session identity before killing. [D] Integrations prefers killing after removal (not adopted). | **OWNER APPROVED** (as recommended) | #14 |
+| D8 | Text fidelity | Hard contract: JSON, exit codes, stream split, layout, Bats-pinned strings | **OWNER APPROVED** (as recommended) | #13 |
+| D9 | Platforms | Linux x86_64 is mandatory. macOS only once native CI passes. Windows is excluded from Phase 1 and is a follow-up after cutover (§6.1). | **OWNER APPROVED** (as recommended) | #11, #24 |
+| D10 | fetch-before-picker, `gh` gating/host fallback, `--limit 100` | Preserve all three in Phase 1 | **OWNER APPROVED** (as recommended) | #13 (status `gh` enrichment), #14 |
 | — | Branch policy (`next`) | §2 | **[O] Owner directive, adopted** | all |
 | — | Rewrite stays outside the existing shell workflows | §2.2.2: on `next`, `ci.yml` ignores PRs into `next`, a dedicated Rust CI arrives in #11, and `auto-release.yml` is unchanged | **[O] Owner directive.** Isolation edits are committed on `next`; `main` is unchanged. | #11 and all PRs into `next` |
+
+**Approval status [O].** D1 was approved on #8. D2 is an owner directive (exact scope only). D3–D10 were approved by the owner "as recommended" in the working conversation; this has not been recorded on the issue #8 tracker, so this revision does not change the tracker or Project #3. These decisions no longer block #13/#14 implementation. Residual open questions, none answered by this plan, block only the behavior that depends on them:
+- **OQ-SES-1** (residual scope of D2: explicit `--tmux` behavior under `-y`, and the interactive session prompt);
+- **OQ-SAF-1** (whether the interactive risky-close confirmation is retained unchanged under D1);
+- **OQ-JSON-1** (JSON escaping of control characters other than `\\ \" \t \r \n`).
+
+### 6.1 Post-cutover follow-ups [O]
+
+Owner direction, explicit. These are not decisions about Phase 1 and are not designed here; Phase 1 behavior, tests, and implementation must not assert them (non-goals NG-10 and NG-11; `rust-parity-decisions` R-DEC-06 in change `rust-parity-contract`).
+
+| ID | Follow-up | Direction |
+|---|---|---|
+| FU-REX | Rex support | A future feature after cutover. Rex was only a work-session tooling choice, not a `wto` requirement. Phase 1 retains `tmux`. |
+| FU-WIN | Windows support | A post-cutover feature, excluded from Phase 1. Consistent with approved D9 (Linux x86_64 mandatory; macOS only after native CI passes); Windows itself is not designed here. |
 
 ## 7. Issue set and GitHub mapping
 
@@ -267,7 +282,7 @@ Every PR for these issues targets **`next`**. Milestone = phase. Dependencies ar
 | 4 | [#11](https://github.com/salmi-dev/wto/issues/11) | [P1] Cargo scaffold and Rust CI job | — | P0 |
 | 5 | [#12](https://github.com/salmi-dev/wto/issues/12) | [P1] Process runner and error model | #11 | P0 |
 | 6 | [#13](https://github.com/salmi-dev/wto/issues/13) | [P1] Read-only parity: grammar, help/agent/version, status, base-dir discovery | #8, #9, #12 | P0 |
-| 7 | [#14](https://github.com/salmi-dev/wto/issues/14) | [P1] Mutating parity: init, clone, new, create, tmux, close | #8 (D2–D10 and contract), #10, #13 | P0 |
+| 7 | [#14](https://github.com/salmi-dev/wto/issues/14) | [P1] Mutating parity: init, clone, new, create, tmux, close | #8 (contract; D1 recorded on #8; D3–D10 approved in conversation and D2 a directive per §6, formal #8 recording of D2–D10 pending), #10, #13 | P0 |
 | 8 | [#15](https://github.com/salmi-dev/wto/issues/15) | [P1] Capture performance baseline (shell vs Rust) | #13, #14 | P0 |
 | 9 | [#16](https://github.com/salmi-dev/wto/issues/16) | [P1] Phase 1 gate: differential and interop sign-off | #10, #14, #15 | P0 |
 | 10 | [#17](https://github.com/salmi-dev/wto/issues/17) | [P2] Extract purpose-based libraries + app | #16 | P1 |
@@ -302,7 +317,7 @@ Full goals and acceptance criteria are in the issue bodies and in `.work/rust-re
   - Phase, Priority, Kind, Gate, Size.
   - Outcome, set on close: Delivered / Retained-with-reason / Closed-no-change / Waived-by-owner.
 - **Views:** Board (P1), Table (roadmap), Blocked & decisions, Gates. The API could not set group-by or sort, so those remain UI follow-ups.
-- **Currently blocked:** #8 remains Blocked pending D2–D10 owner sign-off and completion of the parity contract. #14 remains Blocked on #8 plus its other dependencies (#10 and #13); D1 is approved.
+- **Currently blocked (tracker state as last recorded; this revision does not update it):** #8 remains Blocked pending the owner's formal recording of the remaining D2–D10 approvals (D1 is already recorded; D3–D10 approved in conversation; D2 a directive), the answers to OQ-SES-1, OQ-SAF-1, and OQ-JSON-1, and completion of the parity contract. D3–D10 are no longer open decisions (approved as recommended, in conversation). #14 remains Blocked on #8 plus its other dependencies (#10 and #13).
 - **Closing a phase:**
   - Link the gate evidence.
   - Every item is Done, or closed with an Outcome.
@@ -330,7 +345,7 @@ Root `todo.txt` lists the 19 rewrite issues for local tracking in [Tuxedo](https
   - Priority mapping: (A) = P0, (B) = P1, (C) = P2 (§7).
   - `+wto-rust` and `+phaseN` are todo.txt projects. `@next` is a context naming the PR target branch.
 - **All lines are open.** None start with `x`.
-- **No dependency syntax.** todo.txt has no native dependency syntax, so "after #…" and "blocked by owner decision D1" are **free text only**.
+- **No dependency syntax.** todo.txt has no native dependency syntax, so "after #…" and "blocked by open question OQ-SES-1" are **free text only**.
 - **GitHub is authoritative.** Dependencies, status, and Outcome live in the GitHub issues and Project #3. If `todo.txt` disagrees with GitHub, GitHub wins.
 - **No comment or header lines.** todo.txt has no comment syntax, so any header would be read as a task. This note lives here instead.
 - **URLs.** Some clients may render `https://…` as `key:value` metadata. This is harmless.
@@ -340,10 +355,10 @@ Root `todo.txt` lists the 19 rewrite issues for local tracking in [Tuxedo](https
 - **All six advisors:** the contract and characterization come first, and a release/migration phase is a must-have.
 - **Skeptic:** Phases 2, 4, and 5 are not must-haves. Phase 3 as "replace git/gh" is dangerous. GA should not wait for Phases 4/5.
   - Plan response: Phase 3 ceiling, waiver and no-change closes for Phases 4/5, and a parallel preview track.
-- **Compatibility:** fix safety and flag bugs rather than copying them (adopted as D1 and D5). Prefers a TTY-aware `auto` color mode (deferred, D4).
+- **Compatibility:** fix safety and flag bugs rather than copying them (adopted as D1 and D5). Prefers a TTY-aware `auto` color mode (not adopted; D4 approved as recommended: keep shell behavior).
 - **Integrations:**
   - Require explicit force for automation (adopted, D1).
-  - Kill tmux after removal (deferred, D7).
+  - Kill tmux after removal (not adopted; D7 approved as recommended: preserve the shell order and revalidate session identity).
   - Retain `git` writes and network operations, `gh`, and `tmux`; at most one read-only slice (adopted as the Phase 3 ceiling).
 - **Architecture:**
   - Up to ~7 crates. Not adopted: split only at seams that Phases 3 and 4 use.
@@ -355,7 +370,7 @@ Root `todo.txt` lists the 19 rewrite issues for local tracking in [Tuxedo](https
 
 | Risk | Severity | Mitigation |
 |---|---|---|
-| `close -y` abandons dirty/unpushed work (D1) | **High** (data loss) | D1 is owner-approved: fail without mutation unless explicit `-f` is given. #14 remains blocked on D2–D10/contract and other dependencies. #10 characterizes current behavior. Destructive tests are a Phase 1 gate. |
+| `close -y` abandons dirty/unpushed work (D1) | **High** (data loss) | D1 is owner-approved: fail without mutation unless explicit `-f` is given. D3–D10 are approved (as recommended) and no longer block #14; #14 remains Blocked at the tracker level (by #8, #10, and #13), pending formal #8 recording and contract sign-off; this is tracker state, not a statement that every open question blocks the whole issue. OQ-SES-1 and OQ-SAF-1 block only the dependent behavior in #14 (R-DEC-02). #10 characterizes current behavior. Destructive tests are a Phase 1 gate. |
 | `close` kills tmux before removal and runs `branch -D` | High | D7 identity revalidation. Destructive pre-flight checks never use cached state. |
 | `new` push failure leaves a partial state. `clone` deletes local heads. | Medium | D6 reporting and recovery. Characterization in #10. |
 | Rewrite work accidentally merged to `main` (default PR base), triggering auto-release | Medium | §2.1 explicit `--base next`. Reviewers check the base. Optional `next` ruleset. |
@@ -370,17 +385,18 @@ Root `todo.txt` lists the 19 rewrite issues for local tracking in [Tuxedo](https
 | Cutover merge triggers an unintended release, or is blocked by the required check | High at cutover | #26 checklist (§2.3 items 5–6). Rollback rehearsed in #25. |
 | TUI leaks into automation. Mixing git library and CLI access causes lock contention. Over-splitting crates. Performance claims made without a baseline. | Medium | Phase 4 guard, Phase 3 ceiling and ADRs, Phase 2 minimal split, #15 baseline. |
 
-## 11. Open owner decisions
+## 11. Owner decisions and open questions
 
 - **D1 — `close -y` on dirty/unpushed work. OWNER APPROVED on #8.** `close -y` alone does not authorize abandoning dirty/unpushed work; it fails without mutation, and explicit `-f` is required.
-- **D2–D10 and the full parity contract remain open**, awaiting owner sign-off on #8 (§6). #14 remains Blocked by these outstanding contract/decision dependencies and its other dependencies.
+- **D2 is an owner directive** (§6). **D3–D10 are OWNER APPROVED as recommended** (approved in conversation; not yet recorded on #8; D9: Linux x86_64 mandatory, macOS only after native CI, Windows excluded from Phase 1 and a follow-up after cutover).
+- **Still open:** formal recording of the remaining D2–D10 approvals on #8 (D1 is already recorded there), full parity contract sign-off, and the questions OQ-SES-1 (residual scope of D2), OQ-SAF-1, and OQ-JSON-1. No answer is assumed; each blocks only the behavior that depends on it. Rex support and Windows support are post-cutover follow-ups (§6.1), not open Phase 1 decisions. #14 remains Blocked in the tracker by #8 and its other dependencies (#10, #13).
 - Non-blocking, at the owner's discretion (not decided here):
   - full `main` freeze vs the §2.1 interpretation;
   - the isolation change is committed on `next`, not landed on `main` (§2.2.2);
   - a separate `next` ruleset (optional future choice, not assumed by this plan);
   - Phase 4 waiver (only via #20).
 
-No further council round is needed. The branch policy and workflow isolation are owner directives, and the user owns branch policy. Setup execution committed the `ci.yml` PR filter to `next`, leaves `auto-release.yml` unchanged, assigns future Rust CI to #11, and documents the no-CI window before #11. D1 is owner-approved; D2–D10 and the parity contract remain pending.
+No further council round is needed. The branch policy and workflow isolation are owner directives, and the user owns branch policy. Setup execution committed the `ci.yml` PR filter to `next`, leaves `auto-release.yml` unchanged, assigns future Rust CI to #11, and documents the no-CI window before #11. D1 and D3–D10 are owner-approved (D3–D10 as recommended, in conversation, not yet recorded on #8); D2 is an owner directive; the parity contract sign-off and OQ-SES-1, OQ-SAF-1, OQ-JSON-1 remain open.
 
 ## 12. Assumptions and disclosure
 
