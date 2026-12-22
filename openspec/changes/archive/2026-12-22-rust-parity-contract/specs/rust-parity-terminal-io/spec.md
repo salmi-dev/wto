@@ -44,9 +44,9 @@ Verification:
 - **THEN** stderr contains `error Unknown command: asdasd` with no ANSI escape sequences
 
 ### Requirement: R-TTY-04 Prompts and standard input
-Confirmations and text prompts SHALL write the prompt to stderr and read one line from stdin. End of input SHALL be treated as an empty answer. Confirmations SHALL accept `y`/`yes`/`n`/`no` case-insensitively, apply the default on an empty answer (`close` confirmations default to no; the main-worktree prompt after `clone` defaults to yes), and treat any other answer as no. `-y` answers every prompt yes, except (a) the `close` risk confirmation, which D1 narrows (R-SAF-01), and (b) the choice to create a tmux session for `new`/`create`, which D2 governs (R-DEL-07): `-y` does not implicitly create a session, and what an explicit session request does under `-y` stays open at OQ-SES-1.
+Confirmations and text prompts SHALL write the prompt to stderr and read one line from stdin. End of input SHALL be treated as an empty answer. Confirmations SHALL accept `y`/`yes`/`n`/`no` case-insensitively, apply the default on an empty answer (`close` confirmations default to no; the main-worktree prompt after `clone` defaults to yes), and treat any other answer as no. `-y` answers every prompt yes, except (a) the `close` risk confirmation, which D1 narrows (R-SAF-01), and (b) the choice to create a tmux session for `new`/`create`, which D2 and D2a govern (R-DEL-07): `-y` never answers the session prompt yes and never creates a session by itself; an explicit `--tmux` creates a detached session that is not attached (also with `-y`), `--no-tmux` creates none, and without `-y` and without a session flag the prompt `Create … session for this worktree?` is retained with default no, where answering `y` creates the session and then attaches or switches to it as in the shell (T-DEL-07d).
 
-Status: BASELINE, with `-y` qualified by D1 (`close`, R-SAF-01) and D2 (`new`/`create` session creation, R-DEL-07; open remainder OQ-SES-1).
+Status: BASELINE, with `-y` qualified by D1 (`close`, R-SAF-01) and D2/D2a (`new`/`create` session creation, R-DEL-07; T-DEL-07b–07d).
 
 Verification:
 - T-TTY-04a · planned #10 · `clone` without `-y`: piped `n` skips the main worktree, empty answer creates it

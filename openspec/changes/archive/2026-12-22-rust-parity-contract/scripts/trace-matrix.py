@@ -52,7 +52,7 @@ for f in files:
                 all_tests[key] = (desc, st)
                 ver.append(tid + ('' if tid.startswith('NG-') else f' ({st})'))
         if not ver: errors.append(f'{rid}: no test or non-goal')
-        refs = sorted(set(re.findall(r'\b(D\d+|OQ-[A-Z]+-\d+|DIV-[A-Z0-9]+)\b', title + body)))
+        refs = sorted(set(re.findall(r'\b(D\d+a?|OQ-[A-Z]+-\d+|DIV-[A-Z0-9]+)\b', title + body)))
         rows.append((rid, title, status, ', '.join(refs) or '—', '; '.join(ver)))
 # cross-reference checks
 ngs = set(re.findall(r'^\| (NG-\d+) \|', registry_text, re.M))
@@ -73,11 +73,25 @@ for d, l in reg.items():
     if 'PENDING' in l or 'PROVISIONAL' in l: errors.append(f'{d} must not read PENDING or PROVISIONAL: every decision is approved or a directive')
 if 'PROVISIONAL' in registry_text or re.search(r'\bPENDING\b', registry_text):
     errors.append('PROVISIONAL/PENDING wording is stale: all decisions D1-D10 are owner approved or a directive')
-# the residual open questions stay open with no inferred answer
-for oq in ('OQ-SES-1', 'OQ-SAF-1', 'OQ-JSON-1'):
+# OQ-SAF-1 and OQ-JSON-1 stay open with no inferred answer; OQ-SES-1 is resolved by D2a
+dec04 = registry_text.split('### Requirement: R-DEC-04')[1].split('### Requirement:')[0]
+open_part, _, resolved_part = dec04.partition('is RESOLVED and is kept only for traceability')
+open_ids = set(re.findall(r'^\| (OQ-[A-Z]+-\d+) \|', open_part, re.M))
+resolved_ids = set(re.findall(r'^\| (OQ-[A-Z]+-\d+) \|', resolved_part, re.M))
+if open_ids != {'OQ-SAF-1', 'OQ-JSON-1'}:
+    errors.append(f'R-DEC-04 open list must be exactly OQ-SAF-1 and OQ-JSON-1, got {sorted(open_ids)}')
+if resolved_ids != {'OQ-SES-1'} or not re.search(r'^\| OQ-SES-1 \|.*RESOLVED by D2a', resolved_part, re.M):
+    errors.append('OQ-SES-1 must be the only entry in the R-DEC-04 resolved list, RESOLVED by D2a')
+if not re.search(r'^Status: OPEN for OQ-SAF-1 and OQ-JSON-1; OQ-SES-1 is RESOLVED by D2a', dec04, re.M):
+    errors.append('R-DEC-04 status must say OPEN for OQ-SAF-1 and OQ-JSON-1 and OQ-SES-1 RESOLVED by D2a')
+for tid in ('T-DEL-07c', 'T-DEL-07d'):
+    if all_tests.get(tid, ('', ''))[1] != 'planned #14':
+        errors.append(f'{tid} must be planned #14 (OQ-SES-1 is resolved by D2a)')
+dec02 = registry_text.split('### Requirement: R-DEC-02')[1].split('### Requirement:')[0]
+if 'OQ-SES' in dec02 or re.search(r'blocked #\d+ OQ-SES', registry_text):
+    errors.append('R-DEC-02 and test statuses must not reference OQ-SES-1 as a blocker')
+for oq in ('OQ-SAF-1', 'OQ-JSON-1'):
     if oq not in oqs: errors.append(f'{oq} must remain in the open-question register')
-if not re.search(r'^Status: OPEN\.$', registry_text.split('### Requirement: R-DEC-04')[1].split('### Requirement:')[0], re.M):
-    errors.append('R-DEC-04 open questions must stay OPEN')
 for tid, (desc, st) in all_tests.items():
     if st.startswith('blocked') and not re.search(r'OQ-[A-Z]+-\d+$', st):
         errors.append(f'{tid}: blocked status must name an open question (OQ-...), not an approved decision: {st!r}')
@@ -91,6 +105,31 @@ if re.search(r'^\| (OQ|DIV)-REX', registry_text, re.M): errors.append('Rex open 
 cited_ng = set(re.findall(r'^- (NG-\d+) ·', registry_text, re.M))
 for ng in ('NG-10', 'NG-11'):
     if ng not in cited_ng: errors.append(f'{ng} is registered but no requirement cites it')
+# D2a is the owner-approved clarification of D2 (OQ-SES-1 resolution); D2 stays the exact directive
+d2a = re.search(r'^\| D2a \|.*$', registry_text, re.M)
+if not d2a: errors.append('D2a clarification row missing from register')
+elif 'OWNER CLARIFICATION' not in d2a.group(0) or 'OWNER APPROVED' in d2a.group(0) or 'OWNER DIRECTIVE' in d2a.group(0):
+    errors.append('D2a must be an OWNER CLARIFICATION (not OWNER APPROVED or OWNER DIRECTIVE)')
+# D2a prompt semantics: answering y creates the session, then attaches (or switches inside tmux); explicit --tmux stays detached
+if d2a:
+    for word in ('attach', 'switch', '--tmux', 'default no'):
+        if word not in d2a.group(0): errors.append(f'D2a row must state {word!r} (prompt y attaches/switches; explicit --tmux detached)')
+d2_row = reg.get('D2', '')
+if 'not recorded on #8' not in d2_row or '(recorded;' in d2_row:
+    errors.append('D2 status must say it is not recorded on #8 (recorded in this contract only), never a bare "recorded"')
+del07 = registry_text.split('### Requirement: R-DEL-07')[1].split('### Requirement:')[0]
+for word in ('tmux attach-session', 'tmux switch-client', 'stays detached'):
+    if word not in del07: errors.append(f'R-DEL-07 must state {word!r}')
+if not re.search(r'T-DEL-07d · planned #14 · .*attaches.*switches', del07):
+    errors.append('T-DEL-07d must assert that prompt y attaches (or switches when TMUX is set)')
+if not re.search(r'^\| DIV-D2 \|.*attaches or switches', registry_text, re.M):
+    errors.append('DIV-D2 must state that the prompt y attaches or switches')
+if not re.search(r'^\| OQ-SES-1 \|.*attaches to it', resolved_part, re.M):
+    errors.append('OQ-SES-1 resolution must state that prompt y attaches')
+tty04 = registry_text.split('### Requirement: R-TTY-04')[1].split('### Requirement:')[0]
+if 'attaches or switches' not in tty04: errors.append('R-TTY-04 must state that the session prompt y attaches or switches')
+if 'until the owner makes a decision' not in dec04 or 'separate step (R-DEC-05)' not in dec04:
+    errors.append('R-DEC-04 must say questions stay open until the owner decides, with #8 recording a separate step (R-DEC-05)')
 for d in set(re.findall(r'OWNER APPROVED \((D\d+)\b', registry_text)):
     if 'OWNER APPROVED' not in reg.get(d, ''): errors.append(f'{d} labelled OWNER APPROVED in a requirement but not in the register')
 bats = open('test/wto.bats').read()
