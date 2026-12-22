@@ -1,0 +1,63 @@
+# Design
+
+## Context
+
+See `proposal.md` for motivation. The contract is derived from the shell oracle `wto` (`VERSION=0.1.14`, `wto:6`; commands dispatched in `main()` at `wto:1830`), its 24 Bats tests in `test/wto.bats`, and `PLAN.md` §3, §6, §10, §11. This change produces specs only, plus a `PLAN.md` synchronization (D2 directive, follow-up register, tmux wording for future Rust phases); no `wto`, test, or workflow edits.
+
+Constraints:
+- D1 and D3–D10 are owner-approved (D3–D10 "as recommended", approved in the working conversation, not yet recorded on the #8 tracker); D2 is an owner directive (exact wording only); OQ-SES-1, OQ-SAF-1, and OQ-JSON-1 are open and must not be answered by inference.
+- Phase 1 retains `tmux`, as the shell oracle does. The only session divergence is D2, and it must be explicit.
+- Rex and Windows are owner-directed post-cutover follow-ups, not Phase 1 scope.
+- Each requirement needs a stable test ID or an explicit non-goal.
+
+## Goals / Non-Goals
+
+Goals:
+- One contract that #9 (harness), #10 (characterization), #13 and #14 (Rust parity) can cite by ID.
+- A decisions register and divergence register that keep approved, directive, and open items visibly separate.
+- A mechanically checkable requirement→test/non-goal mapping.
+
+Non-Goals:
+- No test code, harness, or Rust code (NG-01). Test IDs marked `planned` are reservations, not tests.
+- No resolution of OQ-SES-1, OQ-SAF-1, or OQ-JSON-1, and no design of the Rex or Windows follow-ups.
+- No byte-for-byte contract for help prose or table widths beyond Bats-pinned strings (D8: only Bats-pinned strings are hard).
+
+## Decisions
+
+### Eight capabilities, one per contract area
+Specs are split into grammar, terminal-io (TTY/pipe, streams, exit codes), status-output (JSON/table), layout-naming, safety, delegation, decisions, and traceability, matching the issue's scope list. Alternative: one large `rust-parity` spec. Rejected: it would be a catch-all, hard to review, and not matched to how #13 (read-only) and #14 (mutating) split the work.
+
+### Requirement IDs and test IDs live in the requirement text
+Each requirement is `R-<AREA>-<NN>` (area codes GRM, TTY, STR, JSN, LAY, SAF, DEL, DEC, TRC) followed by a `Status:` line and a `Verification:` list. Entries are `T-<AREA>-<NN><letter> · <existing | planned #N | blocked #N <decision>> · <description>` or `NG-<NN> · non-goal · …`. Existing Bats tests are referenced by their exact name so the mapping is greppable. Alternative: a separate mapping file. Rejected: it would drift; archive only promotes specs, so the mapping must live in them.
+
+### Status vocabulary carries decision state
+`BASELINE`, `OWNER APPROVED (Dn, …)` (D1 and D3–D10), `OWNER DIRECTIVE` (D2), `OPEN (OQ-…)`. Requirements that depend on an approved decision carry its label and approved behavior in the status line; behavior that depends on an open question stays `OPEN`/`blocked … OQ-…` and no answer is assumed. An earlier revision labelled D3–D10 dependents `PROVISIONAL (Dn pending)`; that label was retired when the owner approved D3–D10 as recommended (the script now rejects it).
+
+### tmux is retained in Phase 1; Rex and Windows are post-cutover follow-ups
+The contract keeps the shell's `tmux` facets as the Phase 1 baseline (command and `--tmux`/`--no-tmux` flags, `tmuxSession` JSON key, session naming, association by session path, close-time kill under D7, optional `tmux` dependency line). The only session change is D2: `new/create -y` does not implicitly create a session; anything beyond that exact directive is the open question OQ-SES-1. Rex support (a future feature after cutover; Rex was only a work-session tooling choice, not a `wto` requirement) and Windows support (a post-cutover feature, excluded from Phase 1) are recorded in the follow-up register (R-DEC-06, `PLAN.md` §6.1) and as non-goals NG-10 and NG-11; the script rejects Phase 1 test entries that mention either. Windows exclusion from Phase 1 is part of approved D9 (Linux x86_64 mandatory; macOS only after native CI passes). Alternative: specify a Rex mapping now. Rejected: it is out of scope for the parity contract and was never an owner requirement for `wto`.
+
+### Divergences are registered, not hidden in test skips
+`DIV-D1` and `DIV-D2` each cite shell behavior, Rust behavior, authority, and tests. The harness (#9) fails on any unlisted difference. Shell-oracle characterization tests for the divergent behavior (T-SAF-01a, T-DEL-07a) stay in #10 so the baseline remains documented.
+
+### Traceability matrix is generated and checked
+The matrix in `rust-parity-traceability` is generated from the requirement blocks by the tracked script `openspec/changes/archive/2026-12-22-rust-parity-contract/scripts/trace-matrix.py` (run from the repo root: `python3 openspec/changes/archive/2026-12-22-rust-parity-contract/scripts/trace-matrix.py [--write]`; it reads `test/wto.bats` and the active change specs when `openspec/changes/rust-parity-contract/specs` exists, otherwise the canonical `openspec/specs/rust-parity-*/spec.md`). The script lives in the archived change directory; the matrix lives in `openspec/specs/rust-parity-traceability/spec.md`, which `--write` updates after archive; #9 may adopt the script. The script also checks: every requirement has Status, a scenario, SHALL, and ≥1 `T-`/`NG-` entry; ID patterns and areas; every cited `NG-`/`OQ-` exists in its register; D1 and D3–D10 are exactly the `OWNER APPROVED` decisions; D2 is an `OWNER DIRECTIVE`; no `PROVISIONAL`/`PENDING` wording remains; every `OWNER APPROVED (Dn` label points at an approved decision; `blocked` test entries name only open questions; OQ-SES-1, OQ-SAF-1, and OQ-JSON-1 stay in the open-question register with R-DEC-04 `OPEN`; NG-10 and NG-11 exist and are cited; no `T-` entry mentions Rex or Windows. Alternative: manual review only. Rejected: 56 requirements make drift likely.
+
+## Risks / Trade-offs
+
+- [Long requirement bodies trigger `openspec validate` length warnings] → Accepted: bodies hold ID/status/verification metadata; validation passes without `--strict`. Splitting would multiply IDs without improving traceability.
+- [Behavior that waits on an open question could be mistaken for decided behavior] → Its status is `OPEN`/`blocked … OQ-…`; R-DEC-02 blocks #13/#14 acceptance of that behavior until the owner records an answer.
+- [Existing Bats test names may be edited by #9 parameterization] → Test IDs are stable; #9 updates the `existing` descriptions in the same PR if names change.
+- [Candidate shell quirks surfaced while reading (`-f` implying `-y` only in certain positions; raw control characters in JSON)] → Flag positions are covered by approved D5 (R-GRM-02); JSON control-character escaping is OQ-JSON-1 and not resolved here.
+- [Planned test IDs may be implemented differently] → IDs are reservations; #9/#10 adjust descriptions but not IDs.
+
+## Migration Plan
+
+1. Review and accept this change (specs-only).
+2. Apply step (done): update `PLAN.md` (D2 directive, post-cutover follow-up register, tmux wording for future Rust phases, tool boundaries, and risks).
+3. Archive: specs become `openspec/specs/rust-parity-*/spec.md`.
+4. Register statuses already reflect the owner's approvals (D1; D2 directive; D3–D10 approved as recommended in the working conversation). Remaining owner actions: formally recording D2–D10 on #8 (D1 is already recorded), answering OQ-SES-1, OQ-SAF-1, and OQ-JSON-1, and full contract sign-off. A follow-up change edits statuses only if an answer changes them.
+Rollback: delete the change directory before archive; after archive, revert the archive commit. No runtime impact.
+
+## Open Questions
+
+None that change the specs or tasks beyond the register in `rust-parity-decisions` (OQ-SES-1, OQ-SAF-1, OQ-JSON-1), which are intentionally open and owner-gated.

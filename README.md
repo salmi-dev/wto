@@ -192,10 +192,14 @@ Work is tracked in [Project #3: wto Rust rewrite](https://github.com/orgs/salmi-
 All Project #3 issues (#8–#26) use `next` as the PR base. `main` remains the
 current shell implementation until the single Phase 6 cutover merge (#26).
 
-Safety decision D1 is owner-approved: `close -y` alone fails without mutation
-when work is dirty or unpushed; explicit `-f` is required to abandon it. D2–D10
-and the full parity contract remain open on issue #8, and issue #14 remains
-blocked by #8, #10, and #13.
+Safety decision D1 is owner-approved and recorded on issue #8: `close -y` alone
+fails without mutation when work is dirty or unpushed; explicit `-f` is required
+to abandon it. D3–D10 were approved as recommended in the working conversation
+but are not yet recorded on #8; D2 is an owner directive (`new`/`create -y` does
+not implicitly create a session). Formal recording of D2–D10, the open questions
+OQ-SES-1, OQ-SAF-1, and OQ-JSON-1, and full parity-contract sign-off remain
+open. Issues #8 and #14 remain blocked in the tracker (#14 by #8, #10, and
+#13).
 
 `next` is separate from the existing shell workflows: shell CI excludes PRs
 based on `next`, and Auto Release remains main-only. There is no automated CI
