@@ -1,0 +1,4 @@
+#!/bin/sh
+# Fake wto binary that always reports a fixed SemVer different from the real one.
+# Used by harness self-tests to prove the version tests fail on a wrong version.
+printf '0.0.0\n'

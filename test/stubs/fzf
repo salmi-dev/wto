@@ -1,0 +1,19 @@
+#!/bin/sh
+# Deterministic fzf stub for the Bats harness; test/test_helper.sh puts it first
+# on PATH. It never opens a terminal. `--version` prints a fixed line; any other
+# invocation discards standard input and prints the contents of
+# $WTO_STUB_DIR/fzf-selection (exit 0) when that file exists, otherwise exits 1
+# (no selection).
+stub_dir=${WTO_STUB_DIR:?WTO_STUB_DIR is not set}
+
+if [ "${1:-}" = --version ]; then
+	echo '0.0.0 (harness stub)'
+	exit 0
+fi
+
+[ -t 0 ] || cat >/dev/null
+if [ -f "$stub_dir/fzf-selection" ]; then
+	cat "$stub_dir/fzf-selection"
+	exit 0
+fi
+exit 1

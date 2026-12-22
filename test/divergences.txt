@@ -1,0 +1,6 @@
+# Allowed divergences between the shell oracle and a candidate binary.
+# One ID per line; must equal the DIV- row IDs of the divergence register in
+# openspec/specs/rust-parity-decisions/spec.md (checked by test T-DEC-03a).
+DIV-D1
+DIV-D2
+DIV-D8a

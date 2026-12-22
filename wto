@@ -229,8 +229,8 @@ confirm() {
 	read -r answer || answer=
 
 	case $answer in
-		[Yy]|[Yy][Ee][Ss]) return 0 ;;
-		[Nn]|[Nn][Oo]) return 1 ;;
+		[Yy] | [Yy][Ee][Ss]) return 0 ;;
+		[Nn] | [Nn][Oo]) return 1 ;;
 		'')
 			[ "$default" = y ]
 			return
@@ -418,7 +418,7 @@ worktree_lines() {
 	bare=$(bare_dir "$base_dir")
 
 	git --git-dir="$bare" worktree list --porcelain |
-	awk '
+		awk '
 		/^worktree / {
 			if (path != "" && is_bare != 1) {
 				print path "\t" branch
@@ -552,7 +552,7 @@ status_ahead_behind() {
 	remote=$2
 
 	case $remote in
-		''|'-')
+		'' | '-')
 			printf '0\t0\n'
 			return
 			;;
@@ -579,7 +579,7 @@ status_current_marker() {
 	current=$2
 
 	case $current in
-		"$path"|"$path"/*)
+		"$path" | "$path"/*)
 			printf '*\n'
 			;;
 		*)
@@ -595,62 +595,62 @@ status_rows() {
 	current=$(pwd -P)
 
 	worktree_lines "$base_dir" |
-	while IFS='	' read -r path branch; do
-		[ -n "$path" ] || continue
-		display_branch=$branch
-		[ -n "$display_branch" ] || display_branch='(detached)'
+		while IFS='	' read -r path branch; do
+			[ -n "$path" ] || continue
+			display_branch=$branch
+			[ -n "$display_branch" ] || display_branch='(detached)'
 
-		head=$(pr_head_from_path "$base_dir" "$path")
-		remote=$(status_remote_branch "$base_dir" "$path" "$branch" "$head")
-		state=$(status_state "$path")
-		tmux_session=$(tmux_session_for_path "$path" || true)
-		[ -n "$tmux_session" ] || tmux_session='-'
+			head=$(pr_head_from_path "$base_dir" "$path")
+			remote=$(status_remote_branch "$base_dir" "$path" "$branch" "$head")
+			state=$(status_state "$path")
+			tmux_session=$(tmux_session_for_path "$path" || true)
+			[ -n "$tmux_session" ] || tmux_session='-'
 
-		pr='-'
-		pr_state='-'
-		pr_url=''
-		case $branch in
-			"$name-PR"*)
-				num=${branch#"$name-PR"}
-				case $num in
-					*[!0-9]*|'') ;;
-					*) pr="#$num" ;;
-				esac
-				;;
-		esac
+			pr='-'
+			pr_state='-'
+			pr_url=''
+			case $branch in
+				"$name-PR"*)
+					num=${branch#"$name-PR"}
+					case $num in
+						*[!0-9]* | '') ;;
+						*) pr="#$num" ;;
+					esac
+					;;
+			esac
 
-		if [ -s "$pr_file" ]; then
-			pr_match=$(awk -F '	' -v branch="$branch" -v head="$head" '
+			if [ -s "$pr_file" ]; then
+				pr_match=$(awk -F '	' -v branch="$branch" -v head="$head" '
 				($1 == branch || (head != "" && $1 == head)) {
 					print $2 "\t" $3 "\t" $4
 					exit
 				}
 			' "$pr_file")
-			if [ -n "$pr_match" ]; then
-				pr=$(printf '%s\n' "$pr_match" | awk -F '	' '{ print $1 }')
-				pr_state=$(printf '%s\n' "$pr_match" | awk -F '	' '{ print $2 }')
-				pr_url=$(printf '%s\n' "$pr_match" | awk -F '	' '{ print $3 }')
+				if [ -n "$pr_match" ]; then
+					pr=$(printf '%s\n' "$pr_match" | awk -F '	' '{ print $1 }')
+					pr_state=$(printf '%s\n' "$pr_match" | awk -F '	' '{ print $2 }')
+					pr_url=$(printf '%s\n' "$pr_match" | awk -F '	' '{ print $3 }')
+				fi
 			fi
-		fi
 
-		if [ "$pr" != '-' ] && [ "$pr_state" = '-' ]; then
-			pr_state=unknown
-		fi
+			if [ "$pr" != '-' ] && [ "$pr_state" = '-' ]; then
+				pr_state=unknown
+			fi
 
-		ahead=0
-		behind=0
-		if [ "$state" != missing ]; then
-			ab=$(status_ahead_behind "$path" "$remote")
-			behind=$(printf '%s\n' "$ab" | awk -F '	' '{ print $1 }')
-			ahead=$(printf '%s\n' "$ab" | awk -F '	' '{ print $2 }')
-		fi
+			ahead=0
+			behind=0
+			if [ "$state" != missing ]; then
+				ab=$(status_ahead_behind "$path" "$remote")
+				behind=$(printf '%s\n' "$ab" | awk -F '	' '{ print $1 }')
+				ahead=$(printf '%s\n' "$ab" | awk -F '	' '{ print $2 }')
+			fi
 
-		here=$(status_current_marker "$path" "$current")
-		rel=$(relative_path "$base_dir" "$path")
+			here=$(status_current_marker "$path" "$current")
+			rel=$(relative_path "$base_dir" "$path")
 
-		printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-			"$here" "$rel" "$display_branch" "$remote" "$pr" "$pr_state" "$tmux_session" "$state" "$ahead" "$behind" "$path" "$pr_url"
-	done
+			printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+				"$here" "$rel" "$display_branch" "$remote" "$pr" "$pr_state" "$tmux_session" "$state" "$ahead" "$behind" "$path" "$pr_url"
+		done
 }
 
 status_table_compact() {
@@ -931,7 +931,7 @@ close_pr_number() {
 	case $branch in
 		"$name-PR"*)
 			num=${branch#"$name-PR"}
-			case $num in *[!0-9]*|'') printf -- '-\n' ;; *) printf '#%s\n' "$num" ;; esac
+			case $num in *[!0-9]* | '') printf -- '-\n' ;; *) printf '#%s\n' "$num" ;; esac
 			;;
 		*) printf -- '-\n' ;;
 	esac
@@ -940,19 +940,19 @@ close_pr_number() {
 close_worktree_choices() {
 	base_dir=$1
 	worktree_lines "$base_dir" |
-	while IFS='	' read -r path branch; do
-		[ -n "$path" ] || continue
-		target=$(relative_path "$base_dir" "$path")
-		[ -n "$branch" ] || branch='(detached)'
-		pr=$(close_pr_number "$base_dir" "$branch")
-		date=$(close_commit_date "$path")
-		state=clean
-		if has_uncommitted_changes "$path"; then
-			state=dirty
-		fi
-		printf '%s%-40s%s  %s%-8s%s  %s%-10s%s  %s%-7s%s\t%s\n' \
-			"$CYAN" "$target" "$RESET" "$MAGENTA" "$pr" "$RESET" "$DIM" "$date" "$RESET" "$YELLOW" "$state" "$RESET" "$path"
-	done
+		while IFS='	' read -r path branch; do
+			[ -n "$path" ] || continue
+			target=$(relative_path "$base_dir" "$path")
+			[ -n "$branch" ] || branch='(detached)'
+			pr=$(close_pr_number "$base_dir" "$branch")
+			date=$(close_commit_date "$path")
+			state=clean
+			if has_uncommitted_changes "$path"; then
+				state=dirty
+			fi
+			printf '%s%-40s%s  %s%-8s%s  %s%-10s%s  %s%-7s%s\t%s\n' \
+				"$CYAN" "$target" "$RESET" "$MAGENTA" "$pr" "$RESET" "$DIM" "$date" "$RESET" "$YELLOW" "$state" "$RESET" "$path"
+		done
 }
 
 select_close_worktree() {
@@ -1009,14 +1009,14 @@ tmux_session_for_path() {
 	command -v tmux >/dev/null 2>&1 || return 1
 
 	tmux list-sessions -F '#S	#{session_path}' 2>/dev/null |
-	while IFS='	' read -r session session_path; do
-		[ -n "$session_path" ] || continue
-		session_path=$(abs_dir "$session_path" 2>/dev/null || printf '%s\n' "$session_path")
-		if [ "$session_path" = "$want" ]; then
-			printf '%s\n' "$session"
-			break
-		fi
-	done
+		while IFS='	' read -r session session_path; do
+			[ -n "$session_path" ] || continue
+			session_path=$(abs_dir "$session_path" 2>/dev/null || printf '%s\n' "$session_path")
+			if [ "$session_path" = "$want" ]; then
+				printf '%s\n' "$session"
+				break
+			fi
+		done
 }
 
 remote_branch_choices() {
@@ -1037,7 +1037,7 @@ remote_branch_choices() {
 
 	git --git-dir="$bare" for-each-ref --sort=-committerdate \
 		--format='%(committerdate:iso8601-strict)%09%(committerdate:short)%09%(refname)' refs/remotes/origin |
-	awk -F '	' -v pr_file="$pr_file" '
+		awk -F '	' -v pr_file="$pr_file" '
 		BEGIN {
 			while ((getline line < pr_file) > 0) {
 				split(line, fields, FS)
@@ -1081,8 +1081,8 @@ remote_branch_choices() {
 			}
 		}
 	' |
-	sort -r |
-	awk -F '	' -v reset="$RESET" -v cyan="$CYAN" -v magenta="$MAGENTA" -v dim="$DIM" '
+		sort -r |
+		awk -F '	' -v reset="$RESET" -v cyan="$CYAN" -v magenta="$MAGENTA" -v dim="$DIM" '
 		{
 			pr_color = magenta
 			if ($4 == "-") {
@@ -1310,20 +1310,20 @@ tmux_choices() {
 
 	if command -v tmux >/dev/null 2>&1; then
 		tmux list-sessions -F '#S	#{session_path}' 2>/dev/null |
-		while IFS='	' read -r session session_path; do
-			[ -n "$session_path" ] || continue
-			session_path=$(abs_dir "$session_path" 2>/dev/null || printf '%s\n' "$session_path")
-			case $session_path in
-				"$base_dir"|"$base_dir"/*)
-					printf "%s%-10s%s  %s%-36s%s  %s%s%s\t%s\t%s\n" "$GREEN" "session" "$RESET" "$CYAN" "$session" "$RESET" "$DIM" "$session_path" "$RESET" "session" "$session"
-					printf '%s\n' "$session_path" >>"$seen_file"
-					;;
-			esac
-		done
+			while IFS='	' read -r session session_path; do
+				[ -n "$session_path" ] || continue
+				session_path=$(abs_dir "$session_path" 2>/dev/null || printf '%s\n' "$session_path")
+				case $session_path in
+					"$base_dir" | "$base_dir"/*)
+						printf "%s%-10s%s  %s%-36s%s  %s%s%s\t%s\t%s\n" "$GREEN" "session" "$RESET" "$CYAN" "$session" "$RESET" "$DIM" "$session_path" "$RESET" "session" "$session"
+						printf '%s\n' "$session_path" >>"$seen_file"
+						;;
+				esac
+			done
 	fi
 
 	worktree_lines "$base_dir" |
-	awk -F '	' -v seen_file="$seen_file" -v reset="$RESET" -v blue="$BLUE" -v cyan="$CYAN" -v dim="$DIM" '
+		awk -F '	' -v seen_file="$seen_file" -v reset="$RESET" -v blue="$BLUE" -v cyan="$CYAN" -v dim="$DIM" '
 		BEGIN {
 			while ((getline path < seen_file) > 0) {
 				seen[path] = 1
@@ -1362,13 +1362,13 @@ kill_tmux_for_path() {
 	command -v tmux >/dev/null 2>&1 || return 0
 
 	tmux list-sessions -F '#S	#{session_path}' 2>/dev/null |
-	while IFS='	' read -r session session_path; do
-		[ -n "$session_path" ] || continue
-		session_path=$(abs_dir "$session_path" 2>/dev/null || printf '%s\n' "$session_path")
-		if [ "$session_path" = "$want" ]; then
-			tmux kill-session -t "$session" 2>/dev/null || true
-		fi
-	done
+		while IFS='	' read -r session session_path; do
+			[ -n "$session_path" ] || continue
+			session_path=$(abs_dir "$session_path" 2>/dev/null || printf '%s\n' "$session_path")
+			if [ "$session_path" = "$want" ]; then
+				tmux kill-session -t "$session" 2>/dev/null || true
+			fi
+		done
 }
 
 has_uncommitted_changes() {
@@ -1418,9 +1418,18 @@ cmd_init() {
 cmd_clone() {
 	while [ "$#" -gt 0 ]; do
 		case $1 in
-			-y|--yes) ASSUME_YES=1; shift ;;
-			-f|--force) FORCE=1; shift ;;
-			--) shift; break ;;
+			-y | --yes)
+				ASSUME_YES=1
+				shift
+				;;
+			-f | --force)
+				FORCE=1
+				shift
+				;;
+			--)
+				shift
+				break
+				;;
 			*) break ;;
 		esac
 	done
@@ -1449,10 +1458,10 @@ cmd_clone() {
 	run_step "fetch origin branches" git --git-dir="$base_dir/.bare" fetch origin --prune
 	refs=$(git --git-dir="$base_dir/.bare" for-each-ref --format='%(refname)' refs/heads) || die "Failed to list local bare refs."
 	printf '%s\n' "$refs" |
-	while read -r ref; do
-		[ -n "$ref" ] || continue
-		run_step "delete local bare ref '$ref'" git --git-dir="$base_dir/.bare" update-ref -d "$ref"
-	done
+		while read -r ref; do
+			[ -n "$ref" ] || continue
+			run_step "delete local bare ref '$ref'" git --git-dir="$base_dir/.bare" update-ref -d "$ref"
+		done
 	git --git-dir="$base_dir/.bare" remote set-head origin -a >/dev/null 2>&1 || true
 
 	success "bare repository created at $(style "$BOLD" "$base_dir/.bare")"
@@ -1466,11 +1475,26 @@ cmd_create() {
 	tmux_mode=prompt
 	while [ "$#" -gt 0 ]; do
 		case $1 in
-			-y|--yes) ASSUME_YES=1; shift ;;
-			-f|--force) FORCE=1; shift ;;
-			--tmux) tmux_mode=detached; shift ;;
-			--no-tmux) tmux_mode=none; shift ;;
-			--) shift; break ;;
+			-y | --yes)
+				ASSUME_YES=1
+				shift
+				;;
+			-f | --force)
+				FORCE=1
+				shift
+				;;
+			--tmux)
+				tmux_mode=detached
+				shift
+				;;
+			--no-tmux)
+				tmux_mode=none
+				shift
+				;;
+			--)
+				shift
+				break
+				;;
 			*) break ;;
 		esac
 	done
@@ -1498,7 +1522,7 @@ cmd_create() {
 			;;
 		\#*)
 			num=${target#\#}
-			case $num in *[!0-9]*|'') die "Invalid PR selector: $target" ;; esac
+			case $num in *[!0-9]* | '') die "Invalid PR selector: $target" ;; esac
 			create_pr_worktree "$base_dir" "$num"
 			created_path=$(worktree_lines "$base_dir" | awk -F '\t' -v want="$(base_name "$base_dir")-PR$num" '$2 == want { print $1; exit }')
 			;;
@@ -1526,10 +1550,22 @@ cmd_new() {
 	source_branch=
 	while [ "$#" -gt 0 ]; do
 		case $1 in
-			-y|--yes) ASSUME_YES=1; shift ;;
-			-f|--force) FORCE=1; shift ;;
-			--tmux) tmux_mode=detached; shift ;;
-			--no-tmux) tmux_mode=none; shift ;;
+			-y | --yes)
+				ASSUME_YES=1
+				shift
+				;;
+			-f | --force)
+				FORCE=1
+				shift
+				;;
+			--tmux)
+				tmux_mode=detached
+				shift
+				;;
+			--no-tmux)
+				tmux_mode=none
+				shift
+				;;
 			--from)
 				[ "$#" -ge 2 ] && [ -n "$2" ] || die "--from requires a branch name."
 				source_branch=$2
@@ -1540,7 +1576,10 @@ cmd_new() {
 				[ -n "$source_branch" ] || die "--from requires a branch name."
 				shift
 				;;
-			--) shift; break ;;
+			--)
+				shift
+				break
+				;;
 			*) break ;;
 		esac
 	done
@@ -1551,8 +1590,14 @@ cmd_new() {
 	[ "$#" -eq 0 ] || shift
 	while [ "$#" -gt 0 ]; do
 		case $1 in
-			--tmux) tmux_mode=detached; shift ;;
-			--no-tmux) tmux_mode=none; shift ;;
+			--tmux)
+				tmux_mode=detached
+				shift
+				;;
+			--no-tmux)
+				tmux_mode=none
+				shift
+				;;
 			--from)
 				[ "$#" -ge 2 ] && [ -n "$2" ] || die "--from requires a branch name."
 				source_branch=$2
@@ -1625,7 +1670,7 @@ cmd_status() {
 			--format=*)
 				format=${1#--format=}
 				;;
-			-h|--help)
+			-h | --help)
 				cat <<EOF
 ${BOLD}Usage${RESET}: $PROGRAM status [--format table|json]
 
@@ -1642,7 +1687,7 @@ EOF
 	done
 
 	case $format in
-		table|json) ;;
+		table | json) ;;
 		*) die "Invalid format: $format. Expected table or json." ;;
 	esac
 
@@ -1763,9 +1808,19 @@ close_summary() {
 cmd_close() {
 	while [ "$#" -gt 0 ]; do
 		case $1 in
-			-y|--yes) ASSUME_YES=1; shift ;;
-			-f|--force) FORCE=1; ASSUME_YES=1; shift ;;
-			--) shift; break ;;
+			-y | --yes)
+				ASSUME_YES=1
+				shift
+				;;
+			-f | --force)
+				FORCE=1
+				ASSUME_YES=1
+				shift
+				;;
+			--)
+				shift
+				break
+				;;
 			*) break ;;
 		esac
 	done
@@ -1817,7 +1872,7 @@ cmd_close() {
 	success "worktree removed from $(style "$BOLD" "$path")"
 
 	case $branch in
-		''|'detached') ;;
+		'' | 'detached') ;;
 		*)
 			if git --git-dir="$bare" show-ref --verify --quiet "refs/heads/$branch"; then
 				run_step "delete local branch '$branch'" git --git-dir="$bare" branch -D "$branch"
@@ -1831,25 +1886,35 @@ main() {
 	# Accept automation flags before the subcommand as well as after it.
 	while [ "$#" -gt 0 ]; do
 		case $1 in
-			-y|--yes) ASSUME_YES=1; shift ;;
-			-f|--force) FORCE=1; ASSUME_YES=1; shift ;;
-			--) shift; break ;;
+			-y | --yes)
+				ASSUME_YES=1
+				shift
+				;;
+			-f | --force)
+				FORCE=1
+				ASSUME_YES=1
+				shift
+				;;
+			--)
+				shift
+				break
+				;;
 			*) break ;;
 		esac
 	done
 
 	cmd=${1:-}
 	case $cmd in
-		-h|--help)
+		-h | --help)
 			usage
 			;;
 		'')
 			cmd_status
 			;;
-		--format|--format=*)
+		--format | --format=*)
 			cmd_status "$@"
 			;;
-		-v|--version)
+		-v | --version)
 			shift
 			cmd_version "$@"
 			;;
@@ -1897,7 +1962,7 @@ main() {
 				'')
 					cmd_status
 					;;
-				--format|--format=*)
+				--format | --format=*)
 					cmd_status "$@"
 					;;
 				status)
