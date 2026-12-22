@@ -86,20 +86,32 @@ Verification:
 - **WHEN** a Phase 1 task proposes adding Rex session behavior
 - **THEN** it is rejected as NG-10 and recorded as the post-cutover follow-up FU-REX
 
-### Requirement: R-DEL-07 new/create -y does not create a session (D2)
-`new -y` and `create -y` (also `-y` before the subcommand) SHALL NOT implicitly create a session. That is the whole owner directive. Anything beyond it is not decided and stays open under OQ-SES-1: what an explicit session request (`--tmux`) does in the Rust CLI, and whether the interactive no-`-y` prompt `Create … session for this worktree?` is retained.
+### Requirement: R-DEL-07 new/create session creation: -y does not create one implicitly (D2); explicit requests (D2a)
+`new -y` and `create -y` (also `-y` before the subcommand) SHALL NOT implicitly create a session. That is the whole owner directive (D2); it is not widened here. The owner-approved clarification D2a (conversation approval, not recorded on #8) keeps the current tmux flags and prompt: `--tmux` SHALL explicitly create a detached tmux session, including under `-y` (`-y --tmux`), because the explicit flag authorizes it; `--no-tmux` SHALL create no session; when neither flag is given and `-y` is absent the interactive prompt `Create … session for this worktree?` SHALL be retained with default no (an empty answer, end of input, or `n` creates no session), and answering `y`/`yes` SHALL create the session and then attach to it (`tmux attach-session`) or, when already inside tmux (`$TMUX` set), switch the client to it (`tmux switch-client`), preserving the shell behavior; explicit `--tmux` stays detached and never attaches or switches; and `-y` alone SHALL never create a session.
 
-Status: OWNER DIRECTIVE (D2: `-y` does not implicitly create a session). Intentional divergence from the shell oracle, which creates and attaches a tmux session under `-y` without `--tmux`/`--no-tmux` (DIV-D2). No recommendation is adopted for the open part (OQ-SES-1).
+Status: OWNER DIRECTIVE (D2: `-y` does not implicitly create a session) with OWNER CLARIFICATION (D2a: explicit `--tmux`/`--no-tmux` and the retained interactive prompt; approved in conversation, not recorded on #8; resolves OQ-SES-1). Intentional divergence from the shell oracle, which creates and attaches a tmux session under `-y` without `--tmux`/`--no-tmux` (DIV-D2).
 
 Verification:
 - T-DEL-07a · planned #10 · shell oracle with `tmux` stub: `new -y` and `create -y` without a flag attach (documents the divergence baseline)
-- T-DEL-07b · planned #14 · Rust with a recording `tmux` stub: `new -y`, `-y new`, `create -y <target>` run no session-creating `tmux` command
-- T-DEL-07c · blocked #14 OQ-SES-1 · semantics of an explicit session request once the owner decides
-- T-DEL-07d · blocked #14 OQ-SES-1 · interactive (pseudo-terminal) prompt retention
+- T-DEL-07b · planned #14 · Rust with a recording `tmux` stub: `new -y`, `-y new`, `create -y <target>` run no session-creating, attach, or switch `tmux` command
+- T-DEL-07c · planned #14 · Rust with a recording `tmux` stub: explicit `--tmux` creates a detached session and runs no attach or switch command, including with `-y` (`new -y <branch> --tmux`, `create -y <target> --tmux`), while `--no-tmux` creates none, with or without `-y` (contrast: `-y` alone creates none, T-DEL-07b)
+- T-DEL-07d · planned #14 · Rust under a pseudo-terminal with a recording `tmux` stub, no session flag and no `-y`: the prompt `Create … session for this worktree?` is shown with default no (empty answer, end of input, or `n` creates no session) and answering `y` creates the session and then attaches (`tmux attach-session`), or switches (`tmux switch-client`) when `TMUX` is set in the environment, as the shell does
 
 #### Scenario: -y without a session flag
 - **WHEN** the user runs `wto new -y feat/x`
 - **THEN** the branch and worktree are created and no session is created (the recording `tmux` stub sees no session-creating command)
+
+#### Scenario: -y with an explicit --tmux
+- **WHEN** the user runs `wto new -y feat/x --tmux`
+- **THEN** the branch and worktree are created and a detached session is created (no attach or switch) because the explicit flag authorizes it
+
+#### Scenario: --no-tmux
+- **WHEN** the user runs `wto new feat/x --no-tmux`
+- **THEN** the branch and worktree are created and no session is created and no prompt asks about one
+
+#### Scenario: Interactive prompt without flags
+- **WHEN** the user runs `wto new feat/x` without `-y` and without a session flag, in a terminal
+- **THEN** the prompt `Create … session for this worktree?` is shown with default no; an empty answer creates no session, and `y` creates the session and then attaches to it (or switches the tmux client when already inside tmux)
 
 ### Requirement: R-DEL-08 Session read-only lookups
 `status` SHALL report, for each worktree, whether a `tmux` session is associated with its path, and SHALL leave the field `-` when `tmux` is absent or reports nothing. Absence or failure of `tmux` SHALL NOT fail `status`.

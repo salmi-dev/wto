@@ -50,9 +50,9 @@ Verification:
 - **THEN** the command fails with exit 1 and stderr contains `Invalid format: yaml. Expected table or json.`
 
 ### Requirement: R-GRM-04 New grammar
-`new` SHALL accept `[-y] <branch> [--from <origin-branch>|--from=<origin-branch>] [--tmux|--no-tmux]` with options before or after the branch name, SHALL prompt for the branch when omitted (stdin), SHALL fail with `Unknown new option: <opt>` for other trailing options, and SHALL fail with `--from requires a branch name.` for a missing or empty `--from` value. `--from` semantics SHALL satisfy the existing `new-branch-worktree` capability. The explicit session flags keep the shell spelling `--tmux`/`--no-tmux` in Phase 1 (spelling only: they are accepted by the grammar). D2 (R-DEL-07) governs only that `-y` does not implicitly create a session; the semantics of an explicit `--tmux` request under `-y` are OPEN at OQ-SES-1 and no behavior is assumed here.
+`new` SHALL accept `[-y] <branch> [--from <origin-branch>|--from=<origin-branch>] [--tmux|--no-tmux]` with options before or after the branch name, SHALL prompt for the branch when omitted (stdin), SHALL fail with `Unknown new option: <opt>` for other trailing options, and SHALL fail with `--from requires a branch name.` for a missing or empty `--from` value. `--from` semantics SHALL satisfy the existing `new-branch-worktree` capability. The explicit session flags keep the shell spelling `--tmux`/`--no-tmux` in Phase 1 (spelling only: they are accepted by the grammar). D2 (R-DEL-07) governs that `-y` does not implicitly create a session, and the owner-approved clarification D2a governs the flags: `--tmux` explicitly creates a detached session (also under `-y`), `--no-tmux` suppresses session creation, and with neither flag the interactive prompt is retained with default no.
 
-Status: BASELINE for grammar. D2 (R-DEL-07) covers only the absence of implicit session creation under `-y`; explicit `--tmux` under `-y` is OPEN (OQ-SES-1).
+Status: BASELINE for grammar. Session semantics are D2 (`-y` alone creates no session) and D2a (OWNER CLARIFICATION: explicit `--tmux`/`--no-tmux` and the retained prompt), verified through R-DEL-07 as T-DEL-07b, T-DEL-07c, and T-DEL-07d (planned #14).
 
 Verification:
 - T-GRM-04a · existing · "new without --from starts from the default branch and pushes it"
@@ -68,9 +68,9 @@ Verification:
 - **THEN** the command fails with exit 1 and stderr contains `Unknown new option: --bogus`
 
 ### Requirement: R-GRM-05 Create grammar
-`create` SHALL accept `[-y] [--tmux|--no-tmux] [#<pr-number>|<branch>|main]`, with at most one session flag after the target; SHALL fail with `Unknown create option: <opt>` for other second arguments; SHALL fail with `Invalid PR selector: <target>` when the `#` selector is empty or non-numeric; and SHALL open the interactive picker when the target is omitted. A missing remote branch SHALL be reported as the failed fetch (`Failed to fetch branch '<b>' from origin (exit N).`). The session flags keep the shell spelling and are accepted by the grammar; the semantics of an explicit `--tmux` under `-y` are OPEN at OQ-SES-1 and no behavior is assumed here (D2 covers only that `-y` does not implicitly create a session).
+`create` SHALL accept `[-y] [--tmux|--no-tmux] [#<pr-number>|<branch>|main]`, with at most one session flag after the target; SHALL fail with `Unknown create option: <opt>` for other second arguments; SHALL fail with `Invalid PR selector: <target>` when the `#` selector is empty or non-numeric; and SHALL open the interactive picker when the target is omitted. A missing remote branch SHALL be reported as the failed fetch (`Failed to fetch branch '<b>' from origin (exit N).`). The session flags keep the shell spelling and are accepted by the grammar; their semantics are D2 (`-y` does not implicitly create a session) and D2a (explicit `--tmux` creates a detached session, also under `-y`; `--no-tmux` creates none; with neither flag the interactive prompt is retained with default no).
 
-Status: BASELINE for grammar. D2 (R-DEL-07) covers only the absence of implicit session creation under `-y`; explicit `--tmux` under `-y` is OPEN (OQ-SES-1).
+Status: BASELINE for grammar. Session semantics are D2 (`-y` alone creates no session) and D2a (OWNER CLARIFICATION: explicit `--tmux`/`--no-tmux` and the retained prompt), verified through R-DEL-07 as T-DEL-07b, T-DEL-07c, and T-DEL-07d (planned #14).
 
 Verification:
 - T-GRM-05a · existing · "missing remote branch reports the branch that failed to fetch"

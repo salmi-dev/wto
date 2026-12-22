@@ -196,9 +196,14 @@ Safety decision D1 is owner-approved and recorded on issue #8: `close -y` alone
 fails without mutation when work is dirty or unpushed; explicit `-f` is required
 to abandon it. D3–D10 were approved as recommended in the working conversation
 but are not yet recorded on #8; D2 is an owner directive (`new`/`create -y` does
-not implicitly create a session). Formal recording of D2–D10, the open questions
-OQ-SES-1, OQ-SAF-1, and OQ-JSON-1, and full parity-contract sign-off remain
-open. Issues #8 and #14 remain blocked in the tracker (#14 by #8, #10, and
+not implicitly create a session). The owner also approved, in conversation (not
+recorded on #8), the D2a clarification: `--tmux` explicitly creates a detached
+session (also with `-y`), `--no-tmux` creates none, without either flag (and no
+`-y`) the interactive prompt is kept (default no) and answering `y` creates the
+session and then attaches or switches to it, as the shell does, and `-y` alone
+never creates a session.
+Formal recording of D2–D10 and D2a, the open questions OQ-SAF-1 and OQ-JSON-1,
+and full parity-contract sign-off remain open. Issues #8 and #14 remain blocked in the tracker (#14 by #8, #10, and
 #13).
 
 `next` is separate from the existing shell workflows: shell CI excludes PRs

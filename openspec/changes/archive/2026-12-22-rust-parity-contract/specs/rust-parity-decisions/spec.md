@@ -1,12 +1,13 @@
 ## ADDED Requirements
 
 ### Requirement: R-DEC-01 Decisions register
-The contract SHALL carry the following register, using exactly these statuses. A status SHALL change only by an owner decision, never by implementation or by inference. D1 was approved by the owner on issue #8. D2 is an owner directive. The owner approved D3–D10 "as recommended" in the working conversation; that approval has not been recorded on the issue #8 tracker (R-DEC-05).
+The contract SHALL carry the following register, using exactly these statuses. A status SHALL change only by an owner decision, never by implementation or by inference. D1 was approved by the owner on issue #8. D2 is an owner directive. The owner approved D3–D10 "as recommended" in the working conversation; that approval has not been recorded on the issue #8 tracker (R-DEC-05). The owner also approved, in the working conversation, the recommendation for OQ-SES-1, recorded as the separate clarification D2a; that approval is likewise not recorded on #8 and D2 itself is unchanged.
 
 | ID | Decision | Approved behavior | Status | Governs |
 |---|---|---|---|---|
 | D1 | `close -y` on dirty/unpushed work | `-y` accepts the summary only; abandoning risky work requires `-f`; `-y` alone fails non-zero with no mutation. Documented intentional divergence. | **OWNER APPROVED** | R-SAF-01, R-SAF-02 |
-| D2 | `new`/`create -y` without a session flag | Owner directive, exactly: `-y` does not implicitly create a session. Anything beyond that exact directive is not decided (OQ-SES-1). | **OWNER DIRECTIVE** (recorded; formal sign-off with the full contract) | R-DEL-07 |
+| D2 | `new`/`create -y` without a session flag | Owner directive, exactly: `-y` does not implicitly create a session. D2 is only this exact directive; the explicit-request and prompt semantics are the separate clarification D2a. | **OWNER DIRECTIVE** (recorded in this contract only; not recorded on #8; formal sign-off with the full contract) | R-DEL-07 |
+| D2a | Clarification of D2: explicit session flags and the interactive session prompt | Keep the current tmux flags and prompt. `--tmux` explicitly creates a detached tmux session; `--no-tmux` suppresses session creation; when neither flag is given, retain the interactive prompt `Create … session for this worktree?` with default no; answering `y` creates the session and then attaches to it (or switches the tmux client when already inside tmux), preserving the shell behavior. `-y` alone never creates a session; explicit `--tmux` (also with `-y`) creates a detached session without attaching because the explicit flag authorizes it. Resolves OQ-SES-1. | **OWNER CLARIFICATION** (approved by the owner in the working conversation; not recorded on #8; D2 remains the exact directive above) | R-DEL-07, R-GRM-04, R-GRM-05, R-TTY-04 |
 | D3 | Usage-error exit code | Keep 1 (configure clap; do not use its default 2). | **OWNER APPROVED** (as recommended) | R-GRM-08, R-STR-02 |
 | D4 | `WTO_COLOR=auto` TTY awareness | Keep shell behavior in Phase 1 (not TTY-aware). Dissent (compatibility prefers TTY-aware) was not adopted. | **OWNER APPROVED** (as recommended) | R-TTY-03 |
 | D5 | Flag positions, `worktree clone`, per-subcommand `--help` | Strict superset: every valid shell invocation still works. | **OWNER APPROVED** (as recommended) | R-GRM-01, R-GRM-02, R-GRM-07 |
@@ -16,10 +17,10 @@ The contract SHALL carry the following register, using exactly these statuses. A
 | D9 | Platforms | Linux x86_64 mandatory; macOS only once native CI passes; Windows excluded from Phase 1 and a follow-up after cutover (FU-WIN, R-DEC-06, NG-11). | **OWNER APPROVED** (as recommended) | R-DEC-06 (Windows follow-up); #11, #24 |
 | D10 | fetch-before-picker, `gh` gating/host fallback, `--limit 100` | Preserve all three in Phase 1. | **OWNER APPROVED** (as recommended) | R-JSN-05, R-LAY-04, R-DEL-03, R-DEL-04 |
 
-Status: OWNER APPROVED for D1 and D3–D10 (D3–D10 approved as recommended); D2 is an OWNER DIRECTIVE (exact wording only). Open questions OQ-SES-1, OQ-SAF-1, and OQ-JSON-1 (R-DEC-04) are not decisions and remain OPEN.
+Status: OWNER APPROVED for D1 and D3–D10 (D3–D10 approved as recommended); D2 is an OWNER DIRECTIVE (exact wording only); D2a is an OWNER CLARIFICATION of D2 approved in the working conversation (not recorded on #8). Open questions OQ-SAF-1 and OQ-JSON-1 (R-DEC-04) are not decisions and remain OPEN; OQ-SES-1 is RESOLVED by D2a.
 
 Verification:
-- T-DEC-01a · planned #8 · review check: the register table lists D1–D10; D1 and D3–D10 carry `OWNER APPROVED` and D2 carries `OWNER DIRECTIVE`
+- T-DEC-01a · planned #8 · review check: the register table lists D1–D10 and the D2a clarification; D1 and D3–D10 carry `OWNER APPROVED`, D2 carries `OWNER DIRECTIVE`, and D2a carries `OWNER CLARIFICATION` (never `OWNER APPROVED`)
 - T-DEC-01b · planned #8 · review check: every `OWNER APPROVED (Dn` label in the specs names a decision whose register status is `OWNER APPROVED`, and no requirement status is labelled provisional
 
 #### Scenario: Approved decision carries its approved behavior
@@ -27,7 +28,7 @@ Verification:
 - **THEN** the register shows D3 as OWNER APPROVED with the approved behavior, and requirements that rely on it say `OWNER APPROVED (D3, …)`
 
 ### Requirement: R-DEC-02 Open questions block only the behavior that depends on them
-Owner-approved decisions D1 and D3–D10 and the D2 directive are not implementation blockers; #13 and #14 SHALL implement them as stated in the register. Residual open questions block only the behavior that depends on them: OQ-SES-1 blocks what an explicit session request does under `-y` and the interactive session prompt (T-DEL-07c, T-DEL-07d; #14), OQ-SAF-1 blocks retention of the interactive risky-close confirmation (T-SAF-02d; #14), and OQ-JSON-1 blocks the escaping of other control characters (T-JSN-04b; #13). No answer to an open question SHALL be assumed. D9 no longer blocks #11 or #24 (Linux x86_64 mandatory; macOS targets only after native CI passes; Windows excluded from Phase 1). This requirement does not remove the other issue dependencies, which are separate from the open-question blockers above: #13 also depends on #9 and #12, and #14 also depends on #10 and #13. Nor does it change the tracker state on #8 and #14 (blocked; R-DEC-05) or remove the need for full contract sign-off.
+Owner-approved decisions D1 and D3–D10, the D2 directive, and the D2a clarification are not implementation blockers; #13 and #14 SHALL implement them as stated in the register. Residual open questions block only the behavior that depends on them: OQ-SAF-1 blocks retention of the interactive risky-close confirmation (T-SAF-02d; #14), and OQ-JSON-1 blocks the escaping of other control characters (T-JSN-04b; #13). No answer to an open question SHALL be assumed. D9 no longer blocks #11 or #24 (Linux x86_64 mandatory; macOS targets only after native CI passes; Windows excluded from Phase 1). This requirement does not remove the other issue dependencies, which are separate from the open-question blockers above: #13 also depends on #9 and #12, and #14 also depends on #10 and #13. Nor does it change the tracker state on #8 and #14 (blocked; R-DEC-05) or remove the need for full contract sign-off.
 
 Status: PROCESS CONSTRAINT.
 
@@ -35,8 +36,12 @@ Verification:
 - T-DEC-02a · planned #8 · review check: no PR for #13/#14 merges a behavior labelled OPEN or blocked on an `OQ-*` question without a recorded owner decision (reviewer checklist item in the tasks)
 
 #### Scenario: Behavior waiting on an open question
-- **WHEN** a #14 task would implement what `new -y --tmux` does
-- **THEN** it waits for OQ-SES-1 and no Rust test asserts it
+- **WHEN** a #14 task would implement whether the interactive risky-close confirmation is retained
+- **THEN** it waits for OQ-SAF-1 and no Rust test asserts it
+
+#### Scenario: Approved clarification
+- **WHEN** a #14 task implements what `new -y --tmux` does
+- **THEN** it creates a detached session as stated in D2a and does not wait for any further decision
 
 #### Scenario: Approved decision
 - **WHEN** a #13 task implements the exit code for usage errors
@@ -48,7 +53,7 @@ Every intentional difference between the Rust CLI and the shell oracle SHALL be 
 | ID | Shell oracle behavior | Rust behavior | Authority | Tests |
 |---|---|---|---|---|
 | DIV-D1 | `close -y` approves "Abandon this worktree anyway?" and force-removes dirty/unpushed work | `close -y` fails non-zero with no mutation; `-f` required | D1 OWNER APPROVED | T-SAF-01a, T-SAF-01b–01g |
-| DIV-D2 | `new`/`create -y` without a flag creates and attaches a tmux session | No session is created implicitly (explicit-request semantics: OQ-SES-1) | D2 OWNER DIRECTIVE | T-DEL-07a, T-DEL-07b |
+| DIV-D2 | `new`/`create -y` without a flag creates and attaches a tmux session | No session is created implicitly: `-y` alone creates none. Explicit `--tmux` (also with `-y`) creates a detached session, `--no-tmux` creates none, and with neither flag the interactive prompt is retained with default no, where answering `y` creates the session and then attaches or switches to it as in the shell (D2a) | D2 OWNER DIRECTIVE; D2a OWNER CLARIFICATION | T-DEL-07a, T-DEL-07b, T-DEL-07c, T-DEL-07d |
 
 Status: BASELINE rule; D3–D10 were approved as recommended and add no divergence from the shell oracle. A row is added only if the owner approves a non-baseline option.
 
@@ -60,27 +65,32 @@ Verification:
 - **THEN** the run fails
 
 ### Requirement: R-DEC-04 Open decision questions
-The following SHALL remain open until an owner decision is recorded on #8. No answer SHALL be assumed in code, tests, or docs.
+The following SHALL remain open until the owner makes a decision; formally recording that decision on #8 is a separate step (R-DEC-05). No answer SHALL be assumed in code, tests, or docs.
 
 | ID | Question | Evidence needed |
 |---|---|---|
-| OQ-SES-1 | Residual scope of D2 beyond its exact directive (`-y` does not implicitly create a session): what an explicit session request (`--tmux`) does in the Rust CLI, and whether the interactive no-`-y` prompt `Create … session for this worktree?` is retained | Owner decision |
 | OQ-SAF-1 | Whether the interactive (no `-y`) confirmation for risky close is retained unchanged under D1 | Owner decision |
 | OQ-JSON-1 | JSON escaping of control characters other than `\\ \" \t \r \n` | Owner decision |
 
-Status: OPEN.
+The following question is RESOLVED and is kept only for traceability:
+
+| ID | Question | Resolution |
+|---|---|---|
+| OQ-SES-1 | Residual scope of D2 beyond its exact directive (`-y` does not implicitly create a session): what an explicit session request (`--tmux`) does in the Rust CLI, and whether the interactive no-`-y` prompt `Create … session for this worktree?` is retained | RESOLVED by D2a: the owner approved the recommendation in the working conversation (not recorded on #8). Keep the current tmux flags and prompt: `--tmux` explicitly creates a detached session, `--no-tmux` creates none, and with neither flag the prompt is retained with default no and answering `y` creates the session and then attaches to it (switches the client when already inside tmux), preserving the shell behavior; `-y` alone never creates a session and `-y --tmux` creates a detached session without attaching. See R-DEL-07 (T-DEL-07c, T-DEL-07d). |
+
+Status: OPEN for OQ-SAF-1 and OQ-JSON-1; OQ-SES-1 is RESOLVED by D2a (owner conversation approval, not recorded on #8).
 
 Verification:
 - T-DEC-04a · planned #8 · review check: every `OQ-*` ID referenced by a requirement appears in this table
 
 #### Scenario: Open question blocks a test
-- **WHEN** a requirement would depend on what an explicit session request does under `-y`
-- **THEN** it is marked blocked on OQ-SES-1 and no Rust test asserts it
+- **WHEN** a requirement would depend on whether the interactive risky-close confirmation is retained
+- **THEN** it is marked blocked on OQ-SAF-1 and no Rust test asserts it
 
 ### Requirement: R-DEC-05 Sign-off
-The contract SHALL be considered complete only when the owner has signed off on D1–D10 and the full requirement set on issue #8, including the D2 directive. Sign-off SHALL be recorded as an owner action, not inferred from review approval, from this document, or from recommendations. D1 is already recorded on issue #8. The owner's approval of D3–D10 "as recommended" was given in the working conversation and D2 is a directive; this SHALL be distinguished from formal recording of D2–D10 on the issue #8 tracker, which has not been made. This change SHALL NOT edit or comment on issue #8. The OQ-SES-1, OQ-SAF-1, and OQ-JSON-1 answers and full contract sign-off remain open.
+The contract SHALL be considered complete only when the owner has signed off on D1–D10 and the full requirement set on issue #8, including the D2 directive. Sign-off SHALL be recorded as an owner action, not inferred from review approval, from this document, or from recommendations. D1 is already recorded on issue #8. The owner's approval of D3–D10 "as recommended" was given in the working conversation and D2 is a directive; this SHALL be distinguished from formal recording of D2–D10 on the issue #8 tracker, which has not been made. This change SHALL NOT edit or comment on issue #8. The owner's approval of the OQ-SES-1 recommendation (D2a) was also given in the working conversation and is likewise not recorded on #8. The OQ-SAF-1 and OQ-JSON-1 answers and full contract sign-off remain open.
 
-Status: OPEN (D1 recorded on #8; D3–D10 approved in conversation and D2 a directive, with formal #8 tracker recording of D2–D10 not made; open questions and full contract sign-off outstanding).
+Status: OPEN (D1 recorded on #8; D3–D10 approved in conversation, D2 a directive, and D2a a clarification approved in conversation, with formal #8 tracker recording of D2–D10 and D2a not made; OQ-SAF-1, OQ-JSON-1, and full contract sign-off outstanding).
 
 Verification:
 - T-DEC-05a · planned #8 · owner sign-off comment on issue #8 (recorded by the owner)
