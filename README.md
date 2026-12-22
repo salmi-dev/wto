@@ -207,9 +207,21 @@ D1a clarification (not part of D1): the interactive risky-close prompt is
 retained unchanged. Without `-y` or `-f`, a risky close prompts `Abandon this
 worktree anyway?` (default no); `y`/`yes` allows the operation and
 `n`/`no`/empty/EOF aborts. OQ-SAF-1 is resolved by D1a.
-Formal recording of D2–D10, D1a, and D2a, the open question OQ-JSON-1,
-and full parity-contract sign-off remain open. Issues #8 and #14 remain blocked in the tracker (#14 by #8, #10, and
-#13).
+The owner also approved, in conversation (not recorded on #8), the separate D8a
+clarification (not part of D8): JSON string values keep the short escapes `\\`,
+`\"`, `\t`, `\r`, `\n`, and every other control character U+0000–U+001F is
+encoded as lowercase `\u00xx`, giving valid JSON that parses back to the
+original value. The contract uses those canonical short forms; the shell
+oracle escapes only backslash, quote, tab, and CR, emits other representable
+controls raw, cannot reliably preserve an embedded newline (line-oriented awk
+pipeline; newline serialization diverges from shell line-record behavior), and
+has no NUL counterpart (T-JSN-04c, planned #10, characterizes this; T-JSN-04b,
+planned #13, tests the Rust round trip). OQ-JSON-1 is resolved by D8a, so no
+open questions remain.
+Formal recording of D2–D10, D1a, D2a, and D8a on #8 and full parity-contract
+sign-off remain open. Issues #8 and #14 remain blocked in the tracker (#14 by
+#8, #10, and #13), and the #9 acceptance handoff is still outstanding; the
+contract is not complete.
 
 `next` is separate from the existing shell workflows: shell CI excludes PRs
 based on `next`, and Auto Release remains main-only. There is no automated CI
