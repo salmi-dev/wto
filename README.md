@@ -184,9 +184,31 @@ and `.github/skills/`, plus an `@OpenSpec` custom agent in
 `.github/agents/`. The Copilot setup workflow installs OpenSpec CLI in the
 agent environment.
 
+## Rust Rewrite Development
+
+The rewrite plan of record is [`PLAN.md`](PLAN.md), and [`todo.txt`](todo.txt)
+is standard todo.txt format compatible with [Tuxedo](https://github.com/webstonehq/tuxedo).
+Work is tracked in [Project #3: wto Rust rewrite](https://github.com/orgs/salmi-dev/projects/3).
+All Project #3 issues (#8–#26) use `next` as the PR base. `main` remains the
+current shell implementation until the single Phase 6 cutover merge (#26).
+
+Safety decision D1 is owner-approved: `close -y` alone fails without mutation
+when work is dirty or unpushed; explicit `-f` is required to abandon it. D2–D10
+and the full parity contract remain open on issue #8, and issue #14 remains
+blocked by #8, #10, and #13.
+
+`next` is separate from the existing shell workflows: shell CI excludes PRs
+based on `next`, and Auto Release remains main-only. There is no automated CI
+on `next` until the separately named Rust CI for issue #11 is merged. For PRs
+before #11 lands, run `sh -n wto`, `shellcheck wto`, `bats test`, and the
+`./wto --help` / `./wto version` smoke checks locally, then paste the output
+into the PR description. Manual Auto Release runs also check out `main`; do
+not dispatch them to release `next`.
+
 ## CI/CD
 
-GitHub Actions runs shell validation on pushes to `main` and pull requests:
+The legacy shell CI runs on pushes to `main` and pull requests except those
+whose base is `next`:
 
 - `sh -n wto`
 - `shellcheck wto`

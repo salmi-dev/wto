@@ -1,0 +1,19 @@
+(A) 2026-12-22 [P1] Rust parity contract and decisions register - GitHub #8 https://github.com/salmi-dev/wto/issues/8 - records owner-approved D1; D2-D10/contract sign-off remains open +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Binary-agnostic parity harness - GitHub #9 https://github.com/salmi-dev/wto/issues/9 +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Characterize untested and destructive behavior against the shell oracle - GitHub #10 https://github.com/salmi-dev/wto/issues/10 - after #8 #9 +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Cargo scaffold and Rust CI job - GitHub #11 https://github.com/salmi-dev/wto/issues/11 +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Process runner and error model - GitHub #12 https://github.com/salmi-dev/wto/issues/12 - after #11 +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Read-only parity: grammar, help/agent/version, status, base-dir discovery - GitHub #13 https://github.com/salmi-dev/wto/issues/13 - after #8 #9 #12 +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Mutating parity: init, clone, new, create, tmux, close - GitHub #14 https://github.com/salmi-dev/wto/issues/14 - blocked on remaining D2-D10/contract decisions in #8 and after #10 #13 +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Capture performance baseline (shell vs Rust) - GitHub #15 https://github.com/salmi-dev/wto/issues/15 - after #13 #14 +wto-rust +phase1 @next
+(A) 2026-12-22 [P1] Phase 1 gate: differential and interop sign-off - GitHub #16 https://github.com/salmi-dev/wto/issues/16 - after #10 #14 #15 +wto-rust +phase1 @next
+(B) 2026-12-22 [P2] Extract purpose-based libraries + app - GitHub #17 https://github.com/salmi-dev/wto/issues/17 - after #16 +wto-rust +phase2 @next
+(B) 2026-12-22 [P3] External-invocation inventory and per-boundary ADRs - GitHub #18 https://github.com/salmi-dev/wto/issues/18 - after #17 +wto-rust +phase3 @next
+(C) 2026-12-22 [P3] Bounded trial: library-backed git read backend (ADR-gated) - GitHub #19 https://github.com/salmi-dev/wto/issues/19 - after #18 +wto-rust +phase3 @next
+(C) 2026-12-22 [P4] ratatui scope ADR and non-interactive guard - GitHub #20 https://github.com/salmi-dev/wto/issues/20 - after #17 #18 +wto-rust +phase4 @next
+(C) 2026-12-22 [P4] ratatui pickers for create/close/tmux with PTY tests - GitHub #21 https://github.com/salmi-dev/wto/issues/21 - after #20 +wto-rust +phase4 @next
+(C) 2026-12-22 [P5] Pre-register budgets; optimize or close with no change - GitHub #22 https://github.com/salmi-dev/wto/issues/22 - after #15 #19 #21 +wto-rust +phase5 @next
+(A) 2026-12-22 [P6] Distribution and transition contract - GitHub #23 https://github.com/salmi-dev/wto/issues/23 - after #8 +wto-rust +phase6 @next
+(B) 2026-12-22 [P6] Release workflow migration with prerelease dry-run - GitHub #24 https://github.com/salmi-dev/wto/issues/24 - after #11 #23 +wto-rust +phase6 @next
+(B) 2026-12-22 [P6] Preview packages, clean-runner install, coexistence and rollback rehearsal - GitHub #25 https://github.com/salmi-dev/wto/issues/25 - after #16 #24 +wto-rust +phase6 @next
+(C) 2026-12-22 [P6] GA cutover: docs, RC soak, promotion, legacy policy - GitHub #26 https://github.com/salmi-dev/wto/issues/26 - single next-to-main merge; after #22 #25 +wto-rust +phase6 @next
