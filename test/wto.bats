@@ -1,9 +1,8 @@
 #!/usr/bin/env bats
 
 setup() {
-	REPO_ROOT=$(cd "$BATS_TEST_DIRNAME/.." && pwd -P)
-	WTO="$REPO_ROOT/wto"
-	VERSION=$(sed -n 's/^VERSION=//p' "$WTO")
+	load test_helper.sh
+	harness_setup
 }
 
 @test "version prints only semver when stdout is not a terminal" {

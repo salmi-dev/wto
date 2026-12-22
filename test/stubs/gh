@@ -1,0 +1,92 @@
+#!/bin/sh
+# Deterministic gh stub for the Bats harness; test/test_helper.sh puts it first
+# on PATH. It never touches the network. State files in $WTO_STUB_DIR:
+#   gh-pr-list.tsv         printed by the `wto status` query `pr list [--repo R]
+#                          --state all --limit 100 --json number,headRefName,state,url
+#                          --template <status template>` (tab-separated
+#                          headRefName, #number, state, url lines; default empty)
+#   gh-repo-default-branch printed by `repo view`
+#   gh-pr-<number>-head    printed by `pr view <number>`
+# Any other invocation is appended to unexpected.calls, reported on stderr, and
+# exits 97.
+stub_dir=${WTO_STUB_DIR:?WTO_STUB_DIR is not set}
+status_template='{{range .}}{{printf "%s\t#%v\t%s\t%s\n" .headRefName .number .state .url}}{{end}}'
+
+unmodeled() {
+	for arg in "$@"; do
+		case $arg in
+			*'
+'*)
+				printf 'call with newline argument\n' >>"$stub_dir/unexpected.calls"
+				echo 'gh stub: unmodeled invocation (argument contains a newline)' >&2
+				exit 97
+				;;
+		esac
+	done
+	{
+		printf 'call\n'
+		printf 'stub=gh\n'
+		for arg in "$@"; do
+			printf 'arg=%s\n' "$arg"
+		done
+	} >>"$stub_dir/unexpected.calls"
+	printf 'gh stub: unmodeled invocation: %s\n' "$*" >&2
+	exit 97
+}
+
+# Succeed when the arguments are exactly the `wto status` PR query: pr list
+# [--repo <value>] --state all --limit 100 --json number,headRefName,state,url
+# --template <status template>. The other PR list query of wto (open state,
+# updatedAt) has no fixture and is therefore unmodeled.
+is_status_query() {
+	shift 2
+	if [ "${1:-}" = --repo ] && [ -n "${2:-}" ]; then
+		shift 2
+	fi
+	[ "$#" -eq 8 ] && [ "$1" = --state ] && [ "$2" = all ] && [ "$3" = --limit ] && [ "$4" = 100 ] &&
+		[ "$5" = --json ] && [ "$6" = number,headRefName,state,url ] &&
+		[ "$7" = --template ] && [ "$8" = "$status_template" ]
+}
+
+case ${1:-} in
+	--version)
+		[ "$#" -eq 1 ] || unmodeled "$@"
+		echo 'gh version 0.0.0 (harness stub)'
+		;;
+	pr)
+		case ${2:-} in
+			list)
+				is_status_query "$@" || unmodeled "$@"
+				[ ! -f "$stub_dir/gh-pr-list.tsv" ] || cat "$stub_dir/gh-pr-list.tsv"
+				;;
+			view)
+				[ -n "${3:-}" ] || unmodeled "$@"
+				if [ -f "$stub_dir/gh-pr-$3-head" ]; then
+					cat "$stub_dir/gh-pr-$3-head"
+				else
+					unmodeled "$@"
+				fi
+				;;
+			*)
+				unmodeled "$@"
+				;;
+		esac
+		;;
+	repo)
+		case ${2:-} in
+			view)
+				if [ -f "$stub_dir/gh-repo-default-branch" ]; then
+					cat "$stub_dir/gh-repo-default-branch"
+				else
+					unmodeled "$@"
+				fi
+				;;
+			*)
+				unmodeled "$@"
+				;;
+		esac
+		;;
+	*)
+		unmodeled "$@"
+		;;
+esac

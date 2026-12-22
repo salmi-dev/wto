@@ -1,0 +1,17 @@
+#!/bin/sh
+# Fake wto binary that records each invocation and forwards to a real wto.
+# WTO_FORWARDER_RECORD: file the invocation is appended to (required).
+# WTO_FORWARDER_TARGET: wto executable to exec (required).
+# Record format: one `call` line, `pwd=<directory>`, then one `arg=<value>` line per argument.
+record=${WTO_FORWARDER_RECORD:?WTO_FORWARDER_RECORD is not set}
+target=${WTO_FORWARDER_TARGET:?WTO_FORWARDER_TARGET is not set}
+
+{
+	printf 'call\n'
+	printf 'pwd=%s\n' "$PWD"
+	for arg in "$@"; do
+		printf 'arg=%s\n' "$arg"
+	done
+} >>"$record"
+
+exec "$target" "$@"

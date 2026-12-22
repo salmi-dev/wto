@@ -107,8 +107,9 @@ jobs:
           fi
 
           perl -0pi -e "s/^VERSION=\\Q$version\\E$/VERSION=$next/m" wto
+          printf '%s\n' "$next" >test/expected-version
 
-          git add wto
+          git add wto test/expected-version
           git commit -m "chore(release): $tag"
           release_sha=$(git rev-parse HEAD)
 

@@ -1,0 +1,92 @@
+#!/bin/sh
+# Recording tmux stub for the Bats harness (T-DEL-06b); test/test_helper.sh puts
+# it first on PATH. It never starts or contacts a real tmux server.
+# Every modeled call is appended to $WTO_STUB_DIR/tmux.calls as a `call` line
+# followed by one `arg=<value>` line per argument. Canned state:
+#   tmux-sessions.tsv  `name<TAB>path` lines (default empty), used by
+#                      list-sessions and has-session
+# Modeled: -V, list-sessions, has-session, new-session, kill-session,
+# switch-client, attach-session. Any other invocation (and any argument
+# containing a newline) is appended to unexpected.calls, reported on stderr, and
+# exits 97.
+stub_dir=${WTO_STUB_DIR:?WTO_STUB_DIR is not set}
+
+unmodeled() {
+	for arg in "$@"; do
+		case $arg in
+			*'
+'*)
+				printf 'call with newline argument\n' >>"$stub_dir/unexpected.calls"
+				echo 'tmux stub: unmodeled invocation (argument contains a newline)' >&2
+				exit 97
+				;;
+		esac
+	done
+	{
+		printf 'call\n'
+		printf 'stub=tmux\n'
+		for arg in "$@"; do
+			printf 'arg=%s\n' "$arg"
+		done
+	} >>"$stub_dir/unexpected.calls"
+	printf 'tmux stub: unmodeled invocation: %s\n' "$*" >&2
+	exit 97
+}
+
+record() {
+	for arg in "$@"; do
+		case $arg in
+			*'
+'*) unmodeled "$@" ;;
+		esac
+	done
+	{
+		printf 'call\n'
+		for arg in "$@"; do
+			printf 'arg=%s\n' "$arg"
+		done
+	} >>"$stub_dir/tmux.calls"
+}
+
+sessions=$stub_dir/tmux-sessions.tsv
+
+case ${1:-} in
+	-V)
+		[ "$#" -eq 1 ] || unmodeled "$@"
+		record "$@"
+		echo 'tmux 0.0 (harness stub)'
+		;;
+	list-sessions)
+		record "$@"
+		format=
+		previous=
+		for arg in "$@"; do
+			[ "$previous" != -F ] || format=$arg
+			previous=$arg
+		done
+		if [ -f "$sessions" ]; then
+			if [ "$format" = '#S' ]; then
+				awk -F '\t' '{ print $1 }' "$sessions"
+			else
+				cat "$sessions"
+			fi
+		fi
+		;;
+	has-session)
+		record "$@"
+		name=
+		previous=
+		for arg in "$@"; do
+			[ "$previous" != -t ] || name=$arg
+			previous=$arg
+		done
+		[ -f "$sessions" ] || exit 1
+		awk -F '\t' -v name="$name" '$1 == name { found = 1 } END { exit !found }' "$sessions"
+		;;
+	new-session | kill-session | switch-client | attach-session)
+		record "$@"
+		;;
+	*)
+		unmodeled "$@"
+		;;
+esac

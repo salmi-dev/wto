@@ -1,0 +1,6 @@
+#!/bin/sh
+# Failing tmux sentinel for the T-DEL-06b negative proof: it never starts a
+# tmux server, only records that it was called and exits non-zero.
+stub_dir=${WTO_STUB_DIR:?WTO_STUB_DIR is not set}
+printf 'sentinel called\n' >"$stub_dir/sentinel.called"
+exit 99

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git hook fixture installed as hooks/post-commit of a scratch template.
+# HARNESS_HOOK_MARKER: file created when the hook runs (required).
+: >"${HARNESS_HOOK_MARKER:?HARNESS_HOOK_MARKER is not set}"
