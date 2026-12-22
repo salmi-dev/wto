@@ -20,7 +20,7 @@
 ## 4. Test-ID hand-off
 
 - [ ] 4.1 Provide #9 the list of `planned #9` and the `DIV-*` register so its harness can mark expected divergences. Verify: the traceability matrix is linked in the PR description; T-DEC-03a is listed in #9's acceptance. (⏳ PR handoff pending.)
-- [ ] 4.2 Provide #10 the `planned #10` list (shell-oracle characterization incl. T-SAF-01a, T-DEL-06c, T-DEL-07a). Verify: every `planned #10` ID appears in the matrix with its description. (⏳ PR handoff pending.)
+- [x] 4.2 Provide #10 the `planned #10` list (shell-oracle characterization incl. T-SAF-01a, T-DEL-06c, T-DEL-07a). Verify: every `planned #10` ID appears in the matrix with its description. (✓ PR #27 contains the full `planned #10` test-ID list.)
 
 ## 5. Consistency and validation
 
