@@ -193,8 +193,8 @@ All Project #3 issues (#8–#26) use `next` as the PR base. `main` remains the
 current shell implementation until the single Phase 6 cutover merge (#26).
 
 Safety decision D1 is owner-approved and recorded on issue #8: `close -y` alone
-fails without mutation when work is dirty or unpushed; explicit `-f` is required
-to abandon it. D3–D10 were approved as recommended in the working conversation
+fails without mutation when work is dirty or unpushed; `-y` does not authorize
+abandoning it and explicit `-f` is the force. D3–D10 were approved as recommended in the working conversation
 but are not yet recorded on #8; D2 is an owner directive (`new`/`create -y` does
 not implicitly create a session). The owner also approved, in conversation (not
 recorded on #8), the D2a clarification: `--tmux` explicitly creates a detached
@@ -202,7 +202,12 @@ session (also with `-y`), `--no-tmux` creates none, without either flag (and no
 `-y`) the interactive prompt is kept (default no) and answering `y` creates the
 session and then attaches or switches to it, as the shell does, and `-y` alone
 never creates a session.
-Formal recording of D2–D10 and D2a, the open questions OQ-SAF-1 and OQ-JSON-1,
+The owner likewise approved, in conversation (not recorded on #8), the separate
+D1a clarification (not part of D1): the interactive risky-close prompt is
+retained unchanged. Without `-y` or `-f`, a risky close prompts `Abandon this
+worktree anyway?` (default no); `y`/`yes` allows the operation and
+`n`/`no`/empty/EOF aborts. OQ-SAF-1 is resolved by D1a.
+Formal recording of D2–D10, D1a, and D2a, the open question OQ-JSON-1,
 and full parity-contract sign-off remain open. Issues #8 and #14 remain blocked in the tracker (#14 by #8, #10, and
 #13).
 

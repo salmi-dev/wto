@@ -7,9 +7,9 @@ TBD - created by archiving change rust-parity-contract. Update Purpose after arc
 ## Requirements
 
 ### Requirement: R-SAF-01 close -y never abandons risky work (D1)
-`close` SHALL treat a worktree as risky when it has uncommitted changes (non-empty `git status --porcelain`), has unpushed commits (`<upstream>..HEAD` non-empty), or has no upstream configured (unpushed commits cannot be ruled out). When a worktree is risky and `-f`/`--force` is not given, `close -y` (and `-y` before the subcommand) SHALL fail with a non-zero exit and an error naming the risk and the `-f` requirement, and SHALL NOT mutate anything: no session is stopped, no worktree is removed, and no branch is deleted. With `-f`, `close` SHALL proceed, passing force to worktree removal. On a clean, fully pushed worktree, `close -y` SHALL proceed.
+`close` SHALL treat a worktree as risky when it has uncommitted changes (non-empty `git status --porcelain`), has unpushed commits (`<upstream>..HEAD` non-empty), or has no upstream configured (unpushed commits cannot be ruled out). When a worktree is risky and `-f`/`--force` is not given, `close -y` (and `-y` before the subcommand) SHALL fail with a non-zero exit and an error naming the risk and the `-f` requirement, and SHALL NOT mutate anything: no session is stopped, no worktree is removed, and no branch is deleted. With `-f`, `close` SHALL proceed, passing force to worktree removal. On a clean, fully pushed worktree, `close -y` SHALL proceed. `-y` does not authorize abandoning risky work; the interactive explicit confirmation without `-y` or `-f` is retained as stated in R-SAF-02 (D1a), and `-f` remains the explicit force.
 
-Status: OWNER APPROVED (D1). This is an intentional divergence from the shell oracle, which approves "Abandon this worktree anyway?" under `-y` (DIV-D1).
+Status: OWNER APPROVED (D1, about `-y` only; the separate OWNER CLARIFICATION D1a retains the interactive confirmation, R-SAF-02). This is an intentional divergence from the shell oracle, which approves "Abandon this worktree anyway?" under `-y` (DIV-D1).
 
 Verification:
 - T-SAF-01a · planned #10 · shell oracle characterization: `close -y` on dirty and unpushed fixtures removes the worktree (documents the divergence baseline)
@@ -32,18 +32,28 @@ Verification:
 - **THEN** the worktree is removed and the local branch `feature/x` is deleted
 
 ### Requirement: R-SAF-02 Close summary and interactive confirmations
-Before asking for confirmation, `close` SHALL print on stderr an `About to close` summary with the fields worktree (relative), branch, PR, last commit date, state (clean/dirty), unpushed status (`none detected` or the reason), session, and path. Without `-y`, `close` SHALL prompt `Close this worktree?` (default no), and a negative answer SHALL fail with `Close aborted.` and exit 1 without mutation. The shell oracle additionally prompts `Abandon this worktree anyway?` (default no) for risky worktrees without `-y` or `-f`, and a negative answer there also fails with `Close aborted.` and exit 1; that shell behavior is the characterization baseline (T-SAF-02a, T-SAF-02b). Whether the Rust implementation retains that interactive risky-work confirmation unchanged is OPEN at OQ-SAF-1 and is not answered here. D1 governs only the `-y` risky-close behavior (R-SAF-01); OQ-SAF-1 blocks only the interactive prompt (T-SAF-02d).
+Before asking for confirmation, `close` SHALL print on stderr an `About to close` summary with the fields worktree (relative), branch, PR, last commit date, state (clean/dirty), unpushed status (`none detected` or the reason), session, and path. Without `-y`, `close` SHALL prompt `Close this worktree?` (default no), and a negative answer SHALL fail with `Close aborted.` and exit 1 without mutation. The shell oracle additionally prompts `Abandon this worktree anyway?` (default no) for risky worktrees without `-y` or `-f`, and a negative answer there also fails with `Close aborted.` and exit 1; that shell behavior is the characterization baseline (T-SAF-02a, T-SAF-02b). The Rust implementation SHALL retain that interactive risky-work confirmation unchanged (D1a, resolving OQ-SAF-1): without `-y` or `-f`, a risky close (as defined in R-SAF-01) prompts `Abandon this worktree anyway?` with default no after the `Close this worktree?` confirmation; `y`/`yes` allows the operation to proceed, and `n`/`no`, an empty answer, end of input, or any other answer aborts with `Close aborted.` and exit 1 without mutation. `-y` alone does not authorize abandoning risky work and still fails safely without mutation (R-SAF-01; D1), and `-f` is explicit force. D1 governs only the `-y` risky-close behavior (R-SAF-01); D1a governs the interactive prompt (T-SAF-02d).
 
-Status: BASELINE for the summary, the `Close this worktree?` prompt, and the shell characterization; OPEN (OQ-SAF-1) for retention of the interactive risky-work confirmation in Rust.
+Status: BASELINE for the summary, the `Close this worktree?` prompt, and the shell characterization; OWNER CLARIFICATION (D1a: the interactive risky-work confirmation is retained unchanged in Rust; approved in conversation, not recorded on #8; resolves OQ-SAF-1).
 
 Verification:
 - T-SAF-02a · planned #10 · shell oracle: summary fields on stderr for clean, dirty, and unpushed fixtures
 - T-SAF-02b · planned #10 · shell oracle: piped `n` at either prompt aborts with `Close aborted.` and exit 1, nothing removed
 - T-SAF-02c · planned #14 · Rust: summary fields and the `Close this worktree?` prompt match the shell transcript, and a negative answer aborts with no mutation
-- T-SAF-02d · blocked #14 OQ-SAF-1 · Rust: behavior of the interactive risky-work confirmation without `-y` or `-f` (pseudo-terminal), pending the owner's answer; no Rust test asserts it until then
+- T-SAF-02d · planned #14 · Rust under a pseudo-terminal on dirty, unpushed, and no-upstream fixtures, no `-y` and no `-f`: after `Close this worktree?` is answered `y`, the prompt `Abandon this worktree anyway?` is shown with default no; `y` and `yes` proceed with the close, while `n`, `no`, an empty answer, and end of input abort with `Close aborted.`, exit 1, and no mutation; with `-y` alone the close fails safely without a prompt or mutation (T-SAF-01b–01d), and with `-f` it proceeds as forced (T-SAF-01e)
 
 #### Scenario: Abort at confirmation
 - **WHEN** the user answers `n` at `Close this worktree?`
+- **THEN** the command exits 1 with `Close aborted.` and nothing is removed
+
+#### Scenario: Risky close confirmed interactively
+- **GIVEN** a worktree with uncommitted changes and neither `-y` nor `-f`
+- **WHEN** the user answers `y` at `Close this worktree?` and `y` at `Abandon this worktree anyway?`
+- **THEN** the close proceeds
+
+#### Scenario: Risky close declined interactively
+- **GIVEN** the same worktree
+- **WHEN** the user answers `y` at `Close this worktree?` and `n`, an empty answer, or end of input at `Abandon this worktree anyway?`
 - **THEN** the command exits 1 with `Close aborted.` and nothing is removed
 
 ### Requirement: R-SAF-03 Risk is evaluated fresh
