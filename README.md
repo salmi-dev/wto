@@ -223,13 +223,13 @@ sign-off remain open. Issues #8 and #14 remain blocked in the tracker (#14 by
 #8, #10, and #13), and the #9 acceptance handoff is still outstanding; the
 contract is not complete.
 
-`next` is separate from the existing shell workflows: shell CI excludes PRs
-based on `next`, and Auto Release remains main-only. There is no automated CI
-on `next` until the separately named Rust CI for issue #11 is merged. For PRs
-before #11 lands, run `sh -n wto`, `shellcheck wto`, `bats test`, and the
-`./wto --help` / `./wto version` smoke checks locally, then paste the output
-into the PR description. Manual Auto Release runs also check out `main`; do
-not dispatch them to release `next`.
+Rust CI runs on pull requests into `next` and pushes to `next`. On Linux
+x86_64 it checks Rust formatting, runs Clippy with warnings denied, and runs
+`cargo test --locked`. It also checks the shell `wto` with `sh -n`, ShellCheck,
+the help and version smoke tests, and Bats. Building the crate requires Rust
+1.100.1, pinned in `rust-toolchain.toml`. The legacy shell CI still excludes
+PRs into `next`, and Auto Release remains main-only; do not dispatch it to
+release `next`.
 
 ## CI/CD
 
