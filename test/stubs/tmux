@@ -5,6 +5,9 @@
 # followed by one `arg=<value>` line per argument. Canned state:
 #   tmux-sessions.tsv  `name<TAB>path` lines (default empty), used by
 #                      list-sessions and has-session
+#   tmux-kill-watch-path  when present, holds a path; each kill-session appends
+#                      `exists` or `missing` (whether that path exists at the
+#                      moment of the call) to tmux-kill-watch.out
 # Modeled: -V, list-sessions, has-session, new-session, kill-session,
 # switch-client, attach-session. Any other invocation (and any argument
 # containing a newline) is appended to unexpected.calls, reported on stderr, and
@@ -83,7 +86,18 @@ case ${1:-} in
 		[ -f "$sessions" ] || exit 1
 		awk -F '\t' -v name="$name" '$1 == name { found = 1 } END { exit !found }' "$sessions"
 		;;
-	new-session | kill-session | switch-client | attach-session)
+	kill-session)
+		record "$@"
+		if [ -f "$stub_dir/tmux-kill-watch-path" ]; then
+			watch_path=$(cat "$stub_dir/tmux-kill-watch-path")
+			if [ -e "$watch_path" ]; then
+				echo exists >>"$stub_dir/tmux-kill-watch.out"
+			else
+				echo missing >>"$stub_dir/tmux-kill-watch.out"
+			fi
+		fi
+		;;
+	new-session | switch-client | attach-session)
 		record "$@"
 		;;
 	*)

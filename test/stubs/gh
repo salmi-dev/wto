@@ -5,12 +5,23 @@
 #                          --state all --limit 100 --json number,headRefName,state,url
 #                          --template <status template>` (tab-separated
 #                          headRefName, #number, state, url lines; default empty)
+#   gh-pr-open.tsv         printed by the `wto create` chooser query `pr list
+#                          [--repo R] --state open --limit 100 --json
+#                          number,headRefName,updatedAt --template <chooser
+#                          template>` (tab-separated headRefName, number,
+#                          updatedAt lines); without the file that query is
+#                          unmodeled
 #   gh-repo-default-branch printed by `repo view`
 #   gh-pr-<number>-head    printed by `pr view <number>`
-# Any other invocation is appended to unexpected.calls, reported on stderr, and
-# exits 97.
+#   gh-fail                when present, a modeled `pr list`, `pr view`, or
+#                          `repo view` call prints nothing and exits 1 (gh
+#                          failing), after being recorded
+# Every modeled call is appended to $WTO_STUB_DIR/gh.calls as a `call` line
+# followed by one `arg=<value>` line per argument. Any other invocation is
+# appended to unexpected.calls, reported on stderr, and exits 97.
 stub_dir=${WTO_STUB_DIR:?WTO_STUB_DIR is not set}
 status_template='{{range .}}{{printf "%s\t#%v\t%s\t%s\n" .headRefName .number .state .url}}{{end}}'
+chooser_template='{{range .}}{{printf "%s\t%v\t%s\n" .headRefName .number .updatedAt}}{{end}}'
 
 unmodeled() {
 	for arg in "$@"; do
@@ -34,18 +45,34 @@ unmodeled() {
 	exit 97
 }
 
-# Succeed when the arguments are exactly the `wto status` PR query: pr list
-# [--repo <value>] --state all --limit 100 --json number,headRefName,state,url
-# --template <status template>. The other PR list query of wto (open state,
-# updatedAt) has no fixture and is therefore unmodeled.
-is_status_query() {
-	shift 2
+record() {
+	{
+		printf 'call\n'
+		for arg in "$@"; do
+			printf 'arg=%s\n' "$arg"
+		done
+	} >>"$stub_dir/gh.calls"
+}
+
+# Exit 1 without output when the gh-fail state file exists.
+fail_when_requested() {
+	[ ! -f "$stub_dir/gh-fail" ] || exit 1
+}
+
+# Succeed when the arguments are `pr list [--repo <value>]` followed by exactly
+# the options $1 (the --state value), $2 (the --json fields), and $3 (the
+# --template text), with --limit 100.
+is_pr_list_query() {
+	want_state=$1
+	want_fields=$2
+	want_template=$3
+	shift 5
 	if [ "${1:-}" = --repo ] && [ -n "${2:-}" ]; then
 		shift 2
 	fi
-	[ "$#" -eq 8 ] && [ "$1" = --state ] && [ "$2" = all ] && [ "$3" = --limit ] && [ "$4" = 100 ] &&
-		[ "$5" = --json ] && [ "$6" = number,headRefName,state,url ] &&
-		[ "$7" = --template ] && [ "$8" = "$status_template" ]
+	[ "$#" -eq 8 ] && [ "$1" = --state ] && [ "$2" = "$want_state" ] && [ "$3" = --limit ] && [ "$4" = 100 ] &&
+		[ "$5" = --json ] && [ "$6" = "$want_fields" ] &&
+		[ "$7" = --template ] && [ "$8" = "$want_template" ]
 }
 
 case ${1:-} in
@@ -56,12 +83,23 @@ case ${1:-} in
 	pr)
 		case ${2:-} in
 			list)
-				is_status_query "$@" || unmodeled "$@"
-				[ ! -f "$stub_dir/gh-pr-list.tsv" ] || cat "$stub_dir/gh-pr-list.tsv"
+				if [ "$#" -ge 5 ] && is_pr_list_query all number,headRefName,state,url "$status_template" "$@"; then
+					record "$@"
+					fail_when_requested
+					[ ! -f "$stub_dir/gh-pr-list.tsv" ] || cat "$stub_dir/gh-pr-list.tsv"
+				elif [ "$#" -ge 5 ] && [ -f "$stub_dir/gh-pr-open.tsv" ] && is_pr_list_query open number,headRefName,updatedAt "$chooser_template" "$@"; then
+					record "$@"
+					fail_when_requested
+					cat "$stub_dir/gh-pr-open.tsv"
+				else
+					unmodeled "$@"
+				fi
 				;;
 			view)
 				[ -n "${3:-}" ] || unmodeled "$@"
-				if [ -f "$stub_dir/gh-pr-$3-head" ]; then
+				if [ -f "$stub_dir/gh-fail" ] || [ -f "$stub_dir/gh-pr-$3-head" ]; then
+					record "$@"
+					fail_when_requested
 					cat "$stub_dir/gh-pr-$3-head"
 				else
 					unmodeled "$@"
@@ -75,7 +113,9 @@ case ${1:-} in
 	repo)
 		case ${2:-} in
 			view)
-				if [ -f "$stub_dir/gh-repo-default-branch" ]; then
+				if [ -f "$stub_dir/gh-fail" ] || [ -f "$stub_dir/gh-repo-default-branch" ]; then
+					record "$@"
+					fail_when_requested
 					cat "$stub_dir/gh-repo-default-branch"
 				else
 					unmodeled "$@"

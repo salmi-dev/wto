@@ -55,8 +55,8 @@ Confirmations and text prompts SHALL write the prompt to stderr and read one lin
 Status: BASELINE, with `-y` qualified by D1/D1a (`close`, R-SAF-01, R-SAF-02; T-SAF-02d) and D2/D2a (`new`/`create` session creation, R-DEL-07; T-DEL-07b–07d).
 
 Verification:
-- T-TTY-04a · planned #10 · `clone` without `-y`: piped `n` skips the main worktree, empty answer creates it
-- T-TTY-04b · planned #10 · prompt text appears on stderr and not on stdout
+- T-TTY-04a · existing · "T-TTY-04a clone without -y: a piped n skips the main worktree and an empty answer creates it" (`clone` without `-y`: piped `n` skips the main worktree, empty answer creates it)
+- T-TTY-04b · existing · "T-TTY-04b prompt text appears on stderr and not on stdout" (prompt text appears on stderr and not on stdout)
 - T-TTY-04c · planned #14 · `close` with stdin closed (`</dev/null`) aborts with `Close aborted.` and exit 1
 
 #### Scenario: EOF at a confirmation
@@ -98,7 +98,7 @@ Status: OWNER APPROVED (D3, approved as recommended: usage errors keep exit 1).
 Verification:
 - T-STR-02a · existing · "failed clone reports the failed wto operation and exit code"
 - T-STR-02b · existing · "unknown command prints a clear error and compact hint"
-- T-STR-02c · planned #10 · cancelled picker (`No worktree selected.`) and `Close aborted.` exit 1
+- T-STR-02c · existing · "T-STR-02c a cancelled picker prints No worktree selected. and an aborted close prints Close aborted., both exit 1" (cancelled picker (`No worktree selected.`) and `Close aborted.` exit 1)
 - T-STR-02d · planned #13 · no failure path exits with any value other than 1 (clap-style exit 2 is absent)
 
 #### Scenario: Failed child
@@ -124,7 +124,7 @@ A command that needs an absent external tool SHALL fail before any mutation with
 Status: BASELINE.
 
 Verification:
-- T-STR-04a · planned #10 · run with a PATH lacking `gh` (create), `fzf` (picker), `git` (init) and assert message, exit 1, and no mutation
+- T-STR-04a · existing · "T-STR-04a a missing gh (create), fzf (picker), or git (init) reports the dependency, exits 1, and changes nothing" (run with a PATH lacking `gh` (create), `fzf` (picker), `git` (init) and assert message, exit 1, and no mutation)
 - T-STR-04b · planned #13 · status with `gh` absent still succeeds with no PR data
 
 #### Scenario: Missing fzf

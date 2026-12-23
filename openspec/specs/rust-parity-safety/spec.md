@@ -12,7 +12,7 @@ TBD - created by archiving change rust-parity-contract. Update Purpose after arc
 Status: OWNER APPROVED (D1, about `-y` only; the separate OWNER CLARIFICATION D1a retains the interactive confirmation, R-SAF-02). This is an intentional divergence from the shell oracle, which approves "Abandon this worktree anyway?" under `-y` (DIV-D1).
 
 Verification:
-- T-SAF-01a · planned #10 · shell oracle characterization: `close -y` on dirty and unpushed fixtures removes the worktree (documents the divergence baseline)
+- T-SAF-01a · existing · "T-SAF-01a D1 shell baseline: close -y, -y close, and close -f abandon dirty, unpushed, and no-upstream worktrees and delete the branch" (shell oracle characterization: `close -y` on dirty and unpushed fixtures removes the worktree (documents the divergence baseline))
 - T-SAF-01b · planned #14 · Rust: `close -y` on a dirty worktree exits non-zero; worktree, branch, and session are untouched
 - T-SAF-01c · planned #14 · Rust: `close -y` on unpushed commits exits non-zero; nothing is mutated
 - T-SAF-01d · planned #14 · Rust: `close -y` on a branch with no upstream exits non-zero; nothing is mutated
@@ -37,8 +37,8 @@ Before asking for confirmation, `close` SHALL print on stderr an `About to close
 Status: BASELINE for the summary, the `Close this worktree?` prompt, and the shell characterization; OWNER CLARIFICATION (D1a: the interactive risky-work confirmation is retained unchanged in Rust; approved in conversation, not recorded on #8; resolves OQ-SAF-1).
 
 Verification:
-- T-SAF-02a · planned #10 · shell oracle: summary fields on stderr for clean, dirty, and unpushed fixtures
-- T-SAF-02b · planned #10 · shell oracle: piped `n` at either prompt aborts with `Close aborted.` and exit 1, nothing removed
+- T-SAF-02a · existing · "T-SAF-02a close prints the About to close summary fields on stderr for clean, dirty, unpushed, no-upstream, PR, and session worktrees" (shell oracle: summary fields on stderr for clean, dirty, and unpushed fixtures)
+- T-SAF-02b · existing · "T-SAF-02b a piped n at either close prompt aborts with Close aborted. and exit 1, removing nothing" (shell oracle: piped `n` at either prompt aborts with `Close aborted.` and exit 1, nothing removed)
 - T-SAF-02c · planned #14 · Rust: summary fields and the `Close this worktree?` prompt match the shell transcript, and a negative answer aborts with no mutation
 - T-SAF-02d · planned #14 · Rust under a pseudo-terminal on dirty, unpushed, and no-upstream fixtures, no `-y` and no `-f`: after `Close this worktree?` is answered `y`, the prompt `Abandon this worktree anyway?` is shown with default no; `y` and `yes` proceed with the close, while `n`, `no`, an empty answer, and end of input abort with `Close aborted.`, exit 1, and no mutation; with `-y` alone the close fails safely without a prompt or mutation (T-SAF-01b–01d), and with `-f` it proceeds as forced (T-SAF-01e)
 
@@ -74,8 +74,8 @@ After confirmation, `close` SHALL remove the worktree with `git worktree remove`
 Status: OWNER APPROVED (D7, approved as recommended: preserve the shell order — tmux session killed before removal — and revalidate session identity before killing; the integrations advisor's preference for killing after removal was not adopted).
 
 Verification:
-- T-SAF-04a · planned #10 · shell oracle: removal then `branch -D`, detached worktree keeps no branch deletion
-- T-SAF-04b · planned #10 · shell oracle: tmux stub records the kill-session call before worktree removal
+- T-SAF-04a · existing · "T-SAF-04a close removes the worktree and then runs branch -D, and a detached worktree deletes no branch" (shell oracle: removal then `branch -D`, detached worktree keeps no branch deletion)
+- T-SAF-04b · existing · "T-SAF-04b close kills the tmux session of the worktree before the worktree is removed" (shell oracle: tmux stub records the kill-session call before worktree removal)
 - T-SAF-04c · planned #14 · Rust tmux-kill ordering (before removal) and identity revalidation before the kill (D7)
 
 #### Scenario: Branch deletion
@@ -92,7 +92,7 @@ Verification:
 - T-SAF-05b · existing · "new --from does not match a nested origin branch ending in the same name"
 - T-SAF-05c · existing · "new --from reports an unreachable origin as a verification failure, not a missing branch"
 - T-SAF-05d · existing · "new --from rejects a missing, empty, or invalid value without creating anything"
-- T-SAF-05e · planned #10 · existing local branch, existing remote branch, existing path, invalid branch name each fail with exit 1 and no mutation
+- T-SAF-05e · existing · "T-SAF-05e new refuses an invalid name, an existing path, an existing local branch, and an existing remote branch without mutation" (existing local branch, existing remote branch, existing path, invalid branch name each fail with exit 1 and no mutation)
 
 #### Scenario: Existing remote branch
 - **WHEN** `origin` already has `feat/x` and the user runs `wto new feat/x`
@@ -104,8 +104,8 @@ Verification:
 Status: OWNER APPROVED (D6, approved as recommended: preserve current behavior with no silent atomicity; report completed steps and how to recover).
 
 Verification:
-- T-SAF-06a · planned #10 · shell oracle: push rejected (e.g. `pre-receive` hook) leaves local branch and worktree, exits 1
-- T-SAF-06b · planned #10 · shell oracle: clone failing after the bare clone (fetch fails) leaves `<dir>/.bare`
+- T-SAF-06a · existing · "T-SAF-06a a rejected push leaves the new local branch and worktree and exits 1" (shell oracle: push rejected (e.g. `pre-receive` hook) leaves local branch and worktree, exits 1)
+- T-SAF-06b · existing · "T-SAF-06b a clone whose fetch fails after the bare clone leaves <dir>/.bare" (shell oracle: clone failing after the bare clone (fetch fails) leaves `<dir>/.bare`)
 - T-SAF-06c · planned #14 · Rust: same final filesystem and refs as the shell oracle, and stderr reports the completed steps and how to recover (D6)
 
 #### Scenario: Rejected push

@@ -28,8 +28,8 @@ Status: BASELINE.
 Verification:
 - T-LAY-02a · existing · "init creates a bare repo and an unborn main worktree in wto layout"
 - T-LAY-02b · existing · "new without --from starts from the default branch and pushes it" (worktree at usual path)
-- T-LAY-02c · planned #10 · table of branches → paths: `main`, `feat`, `feature/x`, `a/b/c`, `a/b/c/d` mapped as above
-- T-LAY-02d · planned #10 · `create <branch>` places the worktree at the documented path
+- T-LAY-02c · existing · "T-LAY-02c branches map to paths: main, feat, feature/x, a/b/c, and a/b/c/d" (table of branches → paths: `main`, `feat`, `feature/x`, `a/b/c`, `a/b/c/d` mapped as above)
+- T-LAY-02d · existing · "T-LAY-02d create <branch> places the worktree at the documented path" (`create <branch>` places the worktree at the documented path)
 
 #### Scenario: Two-part branch
 - **WHEN** the user runs `wto new feature/login` in a repository named `app`
@@ -45,8 +45,8 @@ For `br/` and `pr/` paths, a leading `./` SHALL be removed, repeated `/` collaps
 Status: BASELINE.
 
 Verification:
-- T-LAY-03a · planned #10 · branches `a//b//c`, `./x`, and `a/b/c/` map to sanitized `br/…` paths (where git accepts the branch name); invalid ref names fail as in the shell
-- T-LAY-03b · planned #10 · PR head `feat//x` is stored under `pr/feat/x`
+- T-LAY-03a · existing · "T-LAY-03a branches a//b//c, ./x, and a/b/c/ are invalid ref names: new and create fail and change nothing" (branches `a//b//c`, `./x`, and `a/b/c/` map to sanitized `br/…` paths (where git accepts the branch name); invalid ref names fail as in the shell)
+- T-LAY-03b · existing · "T-LAY-03b PR head feat//x is stored under pr/feat/x, and ./x and a/b/c/ under pr/x and pr/a/b/c, with the sanitized path reported" (PR head `feat//x` is stored under `pr/feat/x`)
 
 #### Scenario: Collapse slashes
 - **WHEN** a PR head name is `feat//x`
@@ -58,9 +58,9 @@ Verification:
 Status: OWNER APPROVED (D10, approved as recommended: preserve the `refs/pull/<n>/head` fetch and `gh` gating).
 
 Verification:
-- T-LAY-04a · planned #10 · stub `gh` and fixture origin with `refs/pull/<n>/head`: branch `<repo>-PR<n>` and path `pr/<head>`
-- T-LAY-04b · planned #10 · stub `gh` failing: path `pr/PR<n>`
-- T-LAY-04c · planned #10 · pre-existing path fails before any fetch
+- T-LAY-04a · existing · "T-LAY-04a create #<n> fetches refs/pull/<n>/head into <repo>-PR<n> at pr/<head> using gh pr view" (stub `gh` and fixture origin with `refs/pull/<n>/head`: branch `<repo>-PR<n>` and path `pr/<head>`)
+- T-LAY-04b · existing · "T-LAY-04b create #<n> with gh failing uses the head name PR<n>" (stub `gh` failing: path `pr/PR<n>`)
+- T-LAY-04c · existing · "T-LAY-04c create #<n> with an existing path fails before any fetch" (pre-existing path fails before any fetch)
 
 #### Scenario: Head name unavailable
 - **WHEN** `gh pr view 7` returns no head name
@@ -73,8 +73,8 @@ Status: BASELINE.
 
 Verification:
 - T-LAY-05a · existing · "new without --from starts from the default branch and pushes it"
-- T-LAY-05b · planned #10 · each fallback step with stubs (origin/HEAD absent, `gh` stub, only `origin/master`, none)
-- T-LAY-05c · planned #10 · `create main` on a fixture origin
+- T-LAY-05b · existing · "T-LAY-05b the default branch comes from origin/HEAD, then gh, then origin/main, then origin/master, else the command fails" (each fallback step with stubs (origin/HEAD absent, `gh` stub, only `origin/master`, none))
+- T-LAY-05c · existing · "T-LAY-05c create main on a fixture origin creates <repo>-main on the default branch from origin" (`create main` on a fixture origin)
 
 #### Scenario: No default branch
 - **WHEN** `origin/HEAD`, `gh`, `origin/main`, and `origin/master` all fail
@@ -88,7 +88,7 @@ Status: BASELINE (`clone` head deletion is characterized in #10; changes need th
 Verification:
 - T-LAY-06a · existing · "init creates a bare repo and an unborn main worktree in wto layout"
 - T-LAY-06b · existing · "init defaults to the current directory and refuses to replace an existing managed repo"
-- T-LAY-06c · planned #10 · after `clone`, `refs/heads/*` is empty, fetch refspec is set, `origin/HEAD` is set where available
+- T-LAY-06c · existing · "T-LAY-06c after clone refs/heads is empty, the fetch refspec is set, and origin/HEAD is set" (after `clone`, `refs/heads/*` is empty, fetch refspec is set, `origin/HEAD` is set where available)
 
 #### Scenario: Refuse to replace
 - **WHEN** `wto init` runs where `.bare` already exists
@@ -100,7 +100,7 @@ The shell oracle names tmux sessions `<num>| <repo> | <label>` where `<num>` is 
 Status: BASELINE (tmux is retained in Phase 1).
 
 Verification:
-- T-LAY-07a · planned #10 · shell oracle with a `tmux` stub: session names for main, PR, branch, and detached worktrees; numbering increments
+- T-LAY-07a · existing · "T-LAY-07a tmux session names and numbering: Main from 100, PR, branch, and detached from 200, each one above the highest in its class" (shell oracle with a `tmux` stub: session names for main, PR, branch, and detached worktrees; numbering increments)
 - T-LAY-07b · planned #14 · Rust with a `tmux` stub: the same fixtures produce the same session names and numbering
 
 #### Scenario: Shell baseline

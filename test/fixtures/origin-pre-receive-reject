@@ -1,0 +1,5 @@
+#!/bin/sh
+# Git hook fixture installed as hooks/pre-receive of a fixture origin: it rejects
+# every push (T-SAF-06a).
+echo 'pre-receive: push rejected by the fixture origin' >&2
+exit 1
