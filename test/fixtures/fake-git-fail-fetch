@@ -1,0 +1,17 @@
+#!/bin/sh
+# Git wrapper fixture for the T-SAF-06b scenario: it forwards every invocation to
+# the real Git except `fetch`, which exits 1 without contacting any remote. It
+# stands in for a remote that stops answering after the bare clone succeeded.
+# WTO_REAL_GIT: the real git executable to exec (required).
+real_git=${WTO_REAL_GIT:?WTO_REAL_GIT is not set}
+
+for arg in "$@"; do
+	case $arg in
+		fetch)
+			echo 'fake git: fetch refused' >&2
+			exit 1
+			;;
+	esac
+done
+
+exec "$real_git" "$@"

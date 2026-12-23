@@ -41,8 +41,8 @@ Status: BASELINE.
 
 Verification:
 - T-JSN-03a · existing · "status is the default command and prints json when stdout is not a terminal" (clean, origin/main)
-- T-JSN-03b · planned #10 · dirty, missing-path, detached, ahead/behind, and no-upstream fixtures
-- T-JSN-03c · planned #10 · `pr` for a `<repo>-PR<n>` branch with `gh` unavailable is `#<n>` with `prState` `unknown`
+- T-JSN-03b · existing · "T-JSN-03b status JSON values for dirty, missing-path, detached, ahead, behind, and no-upstream worktrees" (dirty, missing-path, detached, ahead/behind, and no-upstream fixtures)
+- T-JSN-03c · existing · "T-JSN-03c status without gh reports pr #<n> and prState unknown for a <repo>-PR<n> branch" (`pr` for a `<repo>-PR<n>` branch with `gh` unavailable is `#<n>` with `prState` `unknown`)
 - T-JSN-03d · planned #13 · `current` true inside a nested subdirectory of exactly one worktree
 
 #### Scenario: Missing worktree path
@@ -57,7 +57,7 @@ Status: BASELINE for the shell's escaping of backslash, double quote, tab, and c
 Verification:
 - T-JSN-04a · planned #13 · branch/path containing `"` and `\` yield parseable JSON with the original value
 - T-JSN-04b · planned #13 · strings containing each remaining control value (U+0000–U+0008, U+000B, U+000C, U+000E–U+001F) serialize to valid JSON using lowercase `\u00xx` escapes, and parsing the output returns the original string (round trip)
-- T-JSN-04c · planned #10 · shell oracle characterization of control strings (documentation test plan only, no Rust behavior): non-newline controls (U+0001–U+0008, U+000B, U+000C, U+000E–U+001F) are emitted raw, an embedded newline is lost or split by the line-oriented pipeline instead of being escaped as `\n`, and NUL cannot occur in a shell string or path
+- T-JSN-04c · existing · "T-JSN-04c D8a shell baseline: control characters are emitted raw, an embedded newline is lost, and NUL cannot occur" (shell oracle characterization of control strings (documentation test plan only, no Rust behavior): non-newline controls (U+0001–U+0008, U+000B, U+000C, U+000E–U+001F) are emitted raw, an embedded newline is lost or split by the line-oriented pipeline instead of being escaped as `\n`, and NUL cannot occur in a shell string or path)
 
 #### Scenario: Quote in value
 - **WHEN** a worktree path contains a double quote
