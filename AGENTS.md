@@ -2,6 +2,8 @@
 
 Permanent rules for every change in this repository, for humans and agents alike. Rewrite work targets the `next` branch. Follow [`.github/PR_WORKFLOW.md`](.github/PR_WORKFLOW.md) when you create or update a pull request.
 
+After a PR targeting `next` merges, manually link it to its issue from the issue page's **Development** section: choose **Link a pull request**, select the merged PR, and apply. `Refs #N` creates a cross-reference but is not this Development link. Verify the PR appears in the issue's Development section. Since `next` is not the default branch, GitHub will not auto-close the issue; close it manually only when its acceptance criteria are met, then update the Project status and outcome as described in `.github/PR_WORKFLOW.md`.
+
 All commands below run from the repository root through `mise x --`, so the tool versions pinned in `mise.toml` (Bats 1.14.0, ShellCheck 0.11.0, shfmt 3.14.1) are used. Replace `wto` with the file you check; the "Result" lines describe the current `wto` and `test/wto.bats`.
 
 ## Rule 1: no new Python
