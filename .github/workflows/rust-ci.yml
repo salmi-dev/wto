@@ -1,0 +1,62 @@
+name: Rust CI
+
+on:
+  pull_request:
+    branches:
+      - next
+  push:
+    branches:
+      - next
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: sh
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Run Rust tests
+        run: cargo test --locked
+
+  shell-oracle:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install test dependencies
+        uses: jdx/mise-action@v5
+        with:
+          install_args: bats shellcheck
+
+      - name: Validate shell syntax
+        run: sh -n wto
+
+      - name: Run ShellCheck
+        run: shellcheck wto
+
+      - name: Smoke test commands
+        run: |
+          WTO_COLOR=never ./wto --help
+          WTO_COLOR=never ./wto version
+
+      - name: Run Bats tests
+        run: bats test
