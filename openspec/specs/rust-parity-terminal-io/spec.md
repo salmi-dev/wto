@@ -40,9 +40,9 @@ Color SHALL be controlled by `WTO_COLOR`: `always` enables ANSI color, `never` d
 Status: OWNER APPROVED (D4, approved as recommended: keep shell behavior in Phase 1, i.e. `auto` is not TTY-aware; the compatibility advisor's TTY-aware preference was not adopted).
 
 Verification:
-- T-TTY-03a · planned #13 · `WTO_COLOR=always` emits ANSI escapes on piped output
-- T-TTY-03b · planned #13 · `WTO_COLOR=never`, `NO_COLOR=1`, and `TERM=dumb` emit none
-- T-TTY-03c · planned #13 · default `auto` on piped stdout with `TERM=xterm` emits ANSI escapes on stderr messages (shell behavior)
+- T-TTY-03a · existing · "T-TTY-03a WTO_COLOR=always emits ANSI escapes on piped output"
+- T-TTY-03b · existing · "T-TTY-03b WTO_COLOR=never, NO_COLOR, and TERM=dumb emit no ANSI escapes"
+- T-TTY-03c · existing · "T-TTY-03c default auto color with TERM=xterm emits ANSI escapes on piped stderr"
 - T-TTY-03d · existing · "status table distinguishes the remote prefix and divergent local branch with color"
 
 #### Scenario: Disable color

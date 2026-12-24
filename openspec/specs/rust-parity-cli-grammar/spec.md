@@ -111,7 +111,7 @@ Verification:
 - T-GRM-07b · existing · "init defaults to the current directory and refuses to replace an existing managed repo"
 - T-GRM-07c · existing · "failed clone reports the failed wto operation and exit code"
 - T-GRM-07d · existing · "T-GRM-07d clone with a missing URL, an existing target path, and the default directory prompt" (clone with missing URL, existing target path, and default directory prompt)
-- T-GRM-07e · planned #13 · `init a b` usage error; `agent x` error
+- T-GRM-07e · existing · "T-GRM-07e init a b and agent x fail with the contract usage errors"
 
 #### Scenario: Clone into existing path
 - **WHEN** the user runs `wto clone <url> existing-dir` and `existing-dir` exists
@@ -138,7 +138,7 @@ Status: OWNER APPROVED (D8, approved as recommended: the Bats-pinned strings are
 Verification:
 - T-GRM-09a · existing · "help includes banner, version, and commands"
 - T-GRM-09b · existing · "agent guide documents new --from"
-- T-GRM-09c · planned #13 · `agent` text contains every documented command line and exits 0
+- T-GRM-09c · existing · "T-GRM-09c agent guide documents every command line and exits 0"
 
 #### Scenario: Agent guide
 - **WHEN** the user runs `wto agent`
