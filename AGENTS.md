@@ -89,6 +89,25 @@ rm -rf "$tmp"
 
   Another workflow needs its own `workflow`, `indent`, and `prelude` values. Each prelude assignment is written as `export name=value`, so ShellCheck does not report it as unused when the added lines do not read it.
 
+## Rust code, tests, and Rustdoc
+
+- Use the pinned toolchain in `rust-toolchain.toml` and keep its version aligned with `Cargo.toml`'s `rust-version`. Do not add a dependency or change the MSRV/toolchain without a focused reason and lockfile/CI verification.
+- Keep `src/main.rs` as a thin entry point. All child-process creation goes through `src/process/runner.rs`; never add another `Command::new`, shell command string, or `sh -c` path. Preserve the runner's explicit argv, cwd, environment, stream, cancellation, and redaction contracts in `openspec/specs/process-runner/spec.md` and `process-error-model/spec.md`.
+- Prefer focused modules over monolithic files. Split by responsibility (types/validation, execution, error model, command adapter) rather than accumulating unrelated logic. Treat roughly 300 lines of production code as a review prompt—not a hard limit—to consider splitting when the file contains separable concerns. Do not split mechanically just to satisfy a number; avoid expanding existing large modules without considering a scoped split.
+- Keep tests organized by behavior. `src/process/tests.rs` is already large; put new test groups in focused child modules/files instead of continually appending unrelated cases. Use the tracked fake child for process tests; do not make tests depend on real `git`, `gh`, `fzf`, or `tmux`, the network, credentials, or shell scripts generated at runtime.
+- Document Rust modules with `//!` and every public item with `///`. Rustdoc should explain observable behavior, invariants, error/cancellation semantics, security/redaction guarantees, and important edge cases—not merely restate the signature. Add intra-doc links for related types; include examples only when they are stable and useful. Keep docs consistent with the OpenSpec requirements.
+- Run all Rust checks with the pinned toolchain:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+RUSTDOCFLAGS='-D warnings -D missing-docs' cargo doc --locked --no-deps
+```
+
+  The current Rust CI enforces fmt, Clippy, and tests; Rustdoc is a required local check and should be added to CI when the workflow is next deliberately updated.
+- When an issue changes a contract, architecture, toolchain, or milestone status, update the relevant OpenSpec and keep `PLAN.md`/`todo.txt` accurate. GitHub issues and Project #3 remain authoritative for tracker state.
+
 ## Bats files
 
 `.bats` files are not POSIX shell, so they are checked in Bats mode:
