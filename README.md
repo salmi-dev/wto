@@ -194,34 +194,23 @@ current shell implementation until the single Phase 6 cutover merge (#26).
 
 Safety decision D1 is owner-approved and recorded on issue #8: `close -y` alone
 fails without mutation when work is dirty or unpushed; `-y` does not authorize
-abandoning it and explicit `-f` is the force. D3–D10 were approved as recommended in the working conversation
-but are not yet recorded on #8; D2 is an owner directive (`new`/`create -y` does
-not implicitly create a session). The owner also approved, in conversation (not
-recorded on #8), the D2a clarification: `--tmux` explicitly creates a detached
+abandoning it and explicit `-f` is the force. D3–D10 were approved as recommended and are recorded on #8; D2 is an owner directive (`new`/`create -y` does not implicitly create a session). The owner-approved D2a clarification, recorded in the #8 sign-off, states: `--tmux` explicitly creates a detached
 session (also with `-y`), `--no-tmux` creates none, without either flag (and no
 `-y`) the interactive prompt is kept (default no) and answering `y` creates the
 session and then attaches or switches to it, as the shell does, and `-y` alone
 never creates a session.
-The owner likewise approved, in conversation (not recorded on #8), the separate
-D1a clarification (not part of D1): the interactive risky-close prompt is
+The owner-approved D1a clarification, recorded in the #8 sign-off and separate from D1, states: the interactive risky-close prompt is
 retained unchanged. Without `-y` or `-f`, a risky close prompts `Abandon this
 worktree anyway?` (default no); `y`/`yes` allows the operation and
 `n`/`no`/empty/EOF aborts. OQ-SAF-1 is resolved by D1a.
-The owner also approved, in conversation (not recorded on #8), the separate D8a
-clarification (not part of D8): JSON string values keep the short escapes `\\`,
+The owner-approved D8a clarification, recorded in the #8 sign-off and separate from D8, states: JSON string values keep the short escapes `\\`,
 `\"`, `\t`, `\r`, `\n`, and every other control character U+0000–U+001F is
 encoded as lowercase `\u00xx`, giving valid JSON that parses back to the
 original value. The contract uses those canonical short forms; the shell
 oracle escapes only backslash, quote, tab, and CR, emits other representable
 controls raw, cannot reliably preserve an embedded newline (line-oriented awk
 pipeline; newline serialization diverges from shell line-record behavior), and
-has no NUL counterpart (T-JSN-04c, planned #10, characterizes this; T-JSN-04b,
-planned #13, tests the Rust round trip). OQ-JSON-1 is resolved by D8a, so no
-open questions remain.
-Formal recording of D2–D10, D1a, D2a, and D8a on #8 and full parity-contract
-sign-off remain open. Issues #8 and #14 remain blocked in the tracker (#14 by
-#8, #10, and #13), and the #9 acceptance handoff is still outstanding; the
-contract is not complete.
+has no NUL counterpart (T-JSN-04c, existing in #10, characterizes this; T-JSN-04b, planned #13, tests the Rust round trip). OQ-JSON-1 is resolved by D8a, so no open questions remain. The full parity contract and D1–D10 approvals are recorded on #8, which closed after PR #27. The binary-agnostic harness (#9, PR #28), shell-oracle characterization (#10, PR #30), Cargo/Rust CI (#11, PR #29), and process runner (#12, PR #31) are complete. Project #12 is Done/Delivered, #13 is Ready, and #14 remains Blocked by #13. Option A leaves PTY-specific tests assigned to #13/#14 in the OpenSpec traceability specs.
 
 Rust CI runs on pull requests into `next` and pushes to `next`. On Linux
 x86_64 it checks Rust formatting, runs Clippy with warnings denied, and runs
