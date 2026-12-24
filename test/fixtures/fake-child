@@ -1,0 +1,77 @@
+#!/bin/sh
+
+mode=${1-}
+if [ -n "$mode" ]; then
+	shift
+fi
+
+case "$mode" in
+	exit)
+		code=${1-0}
+		exit "$code"
+		;;
+	stdout)
+		printf '%s' "${1-}"
+		;;
+	stderr)
+		printf '%s' "${1-}" >&2
+		;;
+	stdout-stderr)
+		printf '%s' "${1-}"
+		printf '%s' "${2-}" >&2
+		;;
+	stdout-bytes)
+		for byte in "$@"; do
+			printf '%b' "\\0$byte"
+		done
+		;;
+	echo-stdin)
+		dd bs=4096 2>/dev/null
+		;;
+	pwd)
+		pwd
+		;;
+	env)
+		for name in "$@"; do
+			export -p | while IFS= read -r line; do
+				case "$line" in
+					"export $name" | "export $name="*)
+						value=
+						eval "$line"
+						eval "value=\${$name-}"
+						printf '%s=%s\n' "$name" "$value"
+						break
+						;;
+				esac
+			done
+		done
+		;;
+	big-both)
+		count=${1-2}
+		size=${2-65536}
+		dd if=/dev/zero bs="$size" count="$count" 2>/dev/null &
+		dd if=/dev/zero bs="$size" count="$count" 1>&2 2>/dev/null &
+		wait
+		;;
+	exit-without-reading)
+		code=${1-0}
+		exit "$code"
+		;;
+	kill-self-kill)
+		kill -s KILL "$$"
+		;;
+	stderr-exit)
+		code=${1-1}
+		shift
+		printf '%s' "${1-}" >&2
+		exit "$code"
+		;;
+	args)
+		for arg in "$@"; do
+			printf '<%s>\n' "$arg"
+		done
+		;;
+	*)
+		exit 64
+		;;
+esac
