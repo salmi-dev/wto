@@ -15,7 +15,7 @@ use std::ffi::OsString;
 
 use clap::ArgMatches;
 
-use super::{Context, Outcome, deferred, error_line, text};
+use super::{Context, Outcome, error_line, text};
 
 /// Reads the top-level or `worktree` `ArgMatches`' own `--format` (declared
 /// by `format_arg` on both, in `src/cli/mod.rs`) for the bare/default
@@ -76,20 +76,21 @@ pub(super) fn status_outcome(args: Vec<OsString>, ctx: &Context) -> Outcome {
 }
 
 /// Resolves the requested `status` format (R-GRM-03, and design.md's
-/// "Format, terminal-mode, and help resolution" decision): explicit `json`
-/// renders the JSON document regardless of terminal state; explicit
-/// `table` always defers with `status table`; `None` (no `--format` given)
-/// renders JSON when stdout is not a terminal and defers with `status
-/// table` when it is; any other value is a validation error.
+/// "Format, terminal-mode, and `table` always renders" decision): explicit
+/// `json` renders the JSON document regardless of terminal state; explicit
+/// `table` always renders the box-drawing table (R-JSN-06), regardless of
+/// terminal state; `None` (no `--format` given) renders the table when
+/// stdout is a terminal (R-TTY-01) and JSON otherwise; any other value is a
+/// validation error.
 fn resolve_status_format(format: Option<String>, ctx: &Context) -> Outcome {
     match format.as_deref() {
         Some("json") => status_json_outcome(ctx),
-        Some("table") => deferred(ctx, "status table"),
+        Some("table") => status_table_outcome(ctx),
         Some(other) => Outcome::err(error_line(
             ctx,
             &format!("Invalid format: {other}. Expected table or json."),
         )),
-        None if ctx.stdout_is_terminal => deferred(ctx, "status table"),
+        None if ctx.stdout_is_terminal => status_table_outcome(ctx),
         None => status_json_outcome(ctx),
     }
 }
@@ -104,6 +105,27 @@ fn status_json_outcome(ctx: &Context) -> Outcome {
         Ok(base_dir) => {
             let document = crate::status::assemble_status_json(&base_dir, &ctx.cwd, &ctx.programs);
             Outcome::ok(document)
+        }
+        Err(_) => Outcome::err(error_line(
+            ctx,
+            crate::layout::discovery::NOT_MANAGED_MESSAGE,
+        )),
+    }
+}
+
+/// Runs the `status` table pipeline (R-JSN-06, the `rust-cli-status-json`
+/// capability's table-rendering addition): the same base-directory
+/// discovery (R-LAY-01) and worktree gathering
+/// ([`crate::status::gather_worktrees`]) as [`status_json_outcome`], then
+/// [`crate::status::table::render`] on the typed data — never the rendered
+/// JSON string.
+fn status_table_outcome(ctx: &Context) -> Outcome {
+    match crate::layout::discovery::discover_base_dir(&ctx.cwd, &ctx.programs.git) {
+        Ok(base_dir) => {
+            let (base_dir_str, worktrees) =
+                crate::status::gather_worktrees(&base_dir, &ctx.cwd, &ctx.programs);
+            let table = crate::status::table::render(&base_dir_str, &worktrees, ctx.color);
+            Outcome::ok(table)
         }
         Err(_) => Outcome::err(error_line(
             ctx,

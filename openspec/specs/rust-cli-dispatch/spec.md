@@ -67,25 +67,6 @@ Before an implemented command, the Rust binary SHALL accept any number of `-y`, 
 - **WHEN** the user runs `wto -- -y`
 - **THEN** exit status is 1 and stderr contains `error Unknown command: -y`
 
-### Requirement: Temporary errors for deferred behavior
-Until implemented, a recognized command SHALL fail with `error Not implemented yet: <command>` on stderr, empty stdout, and exit 1, without starting a process or changing files. This covers `init`, `clone`, `new`, `create`, `tmux`, `close`, their `worktree` forms, `version` on a terminal, and only the status table path (`rust-cli-status-json` implements status discovery and JSON), reported as `error Not implemented yet: status table`.
-
-#### Scenario: Deferred command
-- **WHEN** the user runs `wto new -y feat/x`
-- **THEN** exit status is 1, stderr contains `error Not implemented yet: new`, no process is started, and no file changes
-
-#### Scenario: Default command
-- **WHEN** stdout is a terminal and the user runs `wto`, `wto status`, or `wto worktree`
-- **THEN** exit status is 1 and stderr contains `error Not implemented yet: status table`
-
-#### Scenario: Deferred status table
-- **WHEN** the user runs `wto status --format table` or `wto worktree status --format table`, on any stdout
-- **THEN** exit status is 1 and stderr contains `error Not implemented yet: status table`, stdout is empty, and no process is started
-
-#### Scenario: Terminal version
-- **WHEN** stdout is a terminal and the user runs `wto version`
-- **THEN** exit status is 1 and stderr contains `error Not implemented yet: version in a terminal`
-
 ### Requirement: Color and exit status of the implemented output
 Help and error output SHALL follow the color rules of R-TTY-03. Every failure SHALL exit 1, including a failed write to stdout or stderr; the binary SHALL NOT exit 2 or end in a panic (R-STR-02).
 
@@ -100,3 +81,10 @@ Help and error output SHALL follow the color rules of R-TTY-03. Every failure SH
 #### Scenario: Closed output
 - **WHEN** the reader of stdout has closed the pipe before `wto --help` writes
 - **THEN** the binary exits 1 without a panic message
+
+### Requirement: Temporary errors for deferred mutating commands
+Until implemented, a recognized mutating command SHALL fail with `error Not implemented yet: <command>` on stderr, empty stdout, and exit 1, without starting a process or changing files. This covers `init`, `clone`, `new`, `create`, `tmux`, `close`, and their `worktree` forms. `status` (every format and entry point) and `version` (every stdout mode) are fully implemented and are no longer deferred.
+
+#### Scenario: Deferred command
+- **WHEN** the user runs `wto new -y feat/x`
+- **THEN** exit status is 1, stderr contains `error Not implemented yet: new`, no process is started, and no file changes

@@ -30,9 +30,9 @@ pub struct Context {
     pub program_name: String,
     /// Whether ANSI color is enabled, from [`style::color_enabled`].
     pub color: bool,
-    /// Whether stdout is a terminal; selects the deferred terminal `version`
-    /// outcome instead of the bare semver, and the deferred status table
-    /// outcome instead of JSON.
+    /// Whether stdout is a terminal; selects the terminal `version` banner
+    /// instead of the bare semver (R-TTY-02), and the status table instead
+    /// of JSON when no `--format` is given (R-TTY-01).
     pub stdout_is_terminal: bool,
     /// The process's current working directory, used as the starting point
     /// for base-directory discovery (R-LAY-01) and to mark the `current`
@@ -313,15 +313,12 @@ fn agent_outcome(args: Vec<OsString>, ctx: &Context) -> Outcome {
     }
 }
 
-/// `version`/`-v`/`--version` (R-TTY-02): the bare semver when stdout is not
-/// a terminal; a deferred, explicit error when it is (T-TTY-02c is not
-/// implemented by this slice).
+/// `version`/`-v`/`--version` (R-TTY-02): the bare semver when stdout is
+/// not a terminal; the banner, package version, and dependency list
+/// ([`text::terminal_version_text`]) when stdout is a terminal.
 fn version_outcome(ctx: &Context) -> Outcome {
     if ctx.stdout_is_terminal {
-        Outcome::err(error_line(
-            ctx,
-            "Not implemented yet: version in a terminal",
-        ))
+        Outcome::ok(text::terminal_version_text(ctx))
     } else {
         Outcome::ok(format!("{}\n", text::VERSION))
     }

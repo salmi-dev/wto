@@ -6,10 +6,11 @@
 
 setup() {
 	load test_helper.sh
-	harness_setup
+	load characterization_helper.sh
+	characterization_setup
 }
 
-@test "T-GRM-01b worktree version and worktree agent equal their bare commands" {
+@test "T-GRM-01b worktree status, init, version, and agent equal their bare commands" {
 	run env WTO_COLOR=never "$WTO" version
 	bare_version_status=$status
 	bare_version_output=$output
@@ -25,6 +26,87 @@ setup() {
 	run env WTO_COLOR=never "$WTO" worktree agent
 	[ "$status" -eq "$bare_agent_status" ]
 	[ "$output" = "$bare_agent_output" ]
+
+	characterization_make_managed
+	cd "$FX_BASE"
+
+	run env WTO_COLOR=never "$WTO" status --format json
+	bare_status_status=$status
+	bare_status_output=$output
+
+	run env WTO_COLOR=never "$WTO" worktree status --format json
+	[ "$status" -eq "$bare_status_status" ]
+	[ "$output" = "$bare_status_output" ]
+
+	run env WTO_COLOR=never "$WTO" init a b
+	bare_init_status=$status
+	bare_init_output=$output
+
+	run env WTO_COLOR=never "$WTO" worktree init a b
+	[ "$status" -eq "$bare_init_status" ]
+	[ "$output" = "$bare_init_output" ]
+}
+
+@test "T-GRM-01d bare worktree and worktree --format json behave as status" {
+	characterization_make_managed
+	cd "$FX_BASE"
+
+	run env WTO_COLOR=never "$WTO" status --format json
+	bare_status_status=$status
+	bare_status_output=$output
+
+	run env WTO_COLOR=never "$WTO" worktree
+	[ "$status" -eq "$bare_status_status" ]
+	[ "$output" = "$bare_status_output" ]
+
+	run env WTO_COLOR=never "$WTO" worktree --format json
+	[ "$status" -eq "$bare_status_status" ]
+	[ "$output" = "$bare_status_output" ]
+}
+
+@test "T-GRM-02a -y status is accepted and status -y fails with Unknown status option: -y" {
+	characterization_make_managed
+	cd "$FX_BASE"
+
+	run env WTO_COLOR=never "$WTO" status --format json
+	plain_status=$status
+	plain_output=$output
+
+	run env WTO_COLOR=never "$WTO" -y status --format json
+	[ "$status" -eq "$plain_status" ]
+	[ "$output" = "$plain_output" ]
+
+	run env WTO_COLOR=never "$WTO" status -y
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"error Unknown status option: -y"* ]]
+}
+
+@test "T-STR-02d read-only and grammar failures exit 1, never 2" {
+	run env WTO_COLOR=never "$WTO" status --format bogus
+	[ "$status" -eq 1 ]
+
+	run env WTO_COLOR=never "$WTO" status --format
+	[ "$status" -eq 1 ]
+
+	run env WTO_COLOR=never "$WTO" status -y
+	[ "$status" -eq 1 ]
+
+	run env WTO_COLOR=never "$WTO" asdasd
+	[ "$status" -eq 1 ]
+
+	run env WTO_COLOR=never "$WTO" worktree nope
+	[ "$status" -eq 1 ]
+
+	run env WTO_COLOR=never "$WTO" init a b
+	[ "$status" -eq 1 ]
+
+	run env WTO_COLOR=never "$WTO" agent x
+	[ "$status" -eq 1 ]
+
+	mkdir -p "$BATS_TEST_TMPDIR/unmanaged"
+	cd "$BATS_TEST_TMPDIR/unmanaged"
+	run env WTO_COLOR=never "$WTO" status --format json
+	[ "$status" -eq 1 ]
 }
 
 @test "T-GRM-07e init a b and agent x fail with the contract usage errors" {
@@ -82,10 +164,21 @@ setup() {
 	[[ "$output" == *$'\033['* ]]
 }
 
-@test "T-STR-03b error lines added by this slice start with error under WTO_COLOR=never" {
+@test "T-STR-03b read-only status and usage error lines start with error under WTO_COLOR=never" {
 	run env WTO_COLOR=never "$WTO" init a b
 	[[ "$output" == "error "* ]]
 
 	run env WTO_COLOR=never "$WTO" agent x
+	[[ "$output" == "error "* ]]
+
+	run env WTO_COLOR=never "$WTO" status --format bogus
+	[[ "$output" == "error "* ]]
+
+	run env WTO_COLOR=never "$WTO" status -y
+	[[ "$output" == "error "* ]]
+
+	mkdir -p "$BATS_TEST_TMPDIR/unmanaged"
+	cd "$BATS_TEST_TMPDIR/unmanaged"
+	run env WTO_COLOR=never "$WTO" status --format json
 	[[ "$output" == "error "* ]]
 }

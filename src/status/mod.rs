@@ -8,6 +8,7 @@ use std::path::Path;
 
 pub mod gh;
 pub mod json;
+pub mod table;
 pub mod tmux;
 pub mod worktree;
 
@@ -85,14 +86,24 @@ fn resolve_pr_fields(
     }
 }
 
-/// Assembles the complete `status` JSON document (R-JSN-01) for the managed
-/// repository at `base_dir`, from the perspective of a process whose
-/// working directory is `cwd` (used only to mark the `current` worktree).
+/// Assembles the typed worktree records for the managed repository at
+/// `base_dir`, from the perspective of a process whose working directory is
+/// `cwd` (used only to mark the `current` worktree): the enumeration, `gh`
+/// PR enrichment, and `tmux` session lookup step shared by both renderers
+/// of this capability (the JSON document of [`assemble_status_json`] and
+/// the table of [`crate::status::table`], R-JSN-06) — this function builds
+/// the in-memory `Vec<json::WorktreeJson>` once; neither renderer re-runs
+/// discovery, enumeration, or enrichment, and the table renderer never
+/// parses the JSON string back into data.
 ///
 /// `gh` PR enrichment and `tmux` session lookup only run when at least one
 /// worktree was found (nothing to enrich otherwise); both are tolerant of
 /// the tool being absent or failing (R-JSN-05, R-DEL-08).
-pub fn assemble_status_json(base_dir: &Path, cwd: &Path, programs: &Programs) -> String {
+pub fn gather_worktrees(
+    base_dir: &Path,
+    cwd: &Path,
+    programs: &Programs,
+) -> (String, Vec<json::WorktreeJson>) {
     let base_dir_str = base_dir.to_string_lossy().into_owned();
     let bare_dir = base_dir.join(".bare");
     let entries = worktree::list_worktrees(&programs.git, &bare_dir, &programs.extra_env);
@@ -150,6 +161,16 @@ pub fn assemble_status_json(base_dir: &Path, cwd: &Path, programs: &Programs) ->
         })
         .collect();
 
+    (base_dir_str, worktrees_json)
+}
+
+/// Assembles the complete `status` JSON document (R-JSN-01) for the managed
+/// repository at `base_dir`, from the perspective of a process whose
+/// working directory is `cwd` (used only to mark the `current` worktree): a
+/// thin wrapper around [`gather_worktrees`] followed by
+/// [`json::render_document`].
+pub fn assemble_status_json(base_dir: &Path, cwd: &Path, programs: &Programs) -> String {
+    let (base_dir_str, worktrees_json) = gather_worktrees(base_dir, cwd, programs);
     json::render_document(&base_dir_str, &worktrees_json)
 }
 

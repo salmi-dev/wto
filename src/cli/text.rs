@@ -17,9 +17,10 @@ const BANNER_ROWS: [(&str, &str, &str); 6] = [
     (" ╚══╝╚══╝    ╚═╝   ", "", " ╚═════╝"),
 ];
 
-/// Renders the ASCII-art banner (shared by `--help` and the deferred
-/// terminal `version` banner), with a leading blank line as the shell emits.
-fn banner(color: bool) -> String {
+/// Renders the ASCII-art banner (shared by `--help`, the terminal `version`
+/// banner, and the status table banner), with a leading blank line as the
+/// shell emits.
+pub(crate) fn banner(color: bool) -> String {
     let mut out = String::from("\n");
     for (cyan_part, joiner, green_part) in BANNER_ROWS {
         out.push_str(&style(color, CYAN, cyan_part));
@@ -113,6 +114,37 @@ pub fn status_help_text(ctx: &Context) -> String {
         usage_header = style(color, BOLD, "Usage"),
         p = p,
     )
+}
+
+/// The dependency names `version` lists on a terminal (R-TTY-02), each
+/// marked `required` (`git`, `gh`, `fzf`) or `optional` (`tmux`).
+const DEPENDENCIES: [(&str, &str); 4] = [
+    ("git", "required"),
+    ("gh", "required"),
+    ("fzf", "required"),
+    ("tmux", "optional"),
+];
+
+/// Builds the terminal-only `version` text (R-TTY-02, the
+/// `rust-cli-terminal-output` capability): the banner, `wto v<VERSION>`
+/// (this crate's own `CARGO_PKG_VERSION`, independent of the shell `wto`'s
+/// `VERSION=` value), and a dependency list naming `git`, `gh`, and `fzf`
+/// as required and `tmux` as optional. Color follows R-TTY-03/D4 only
+/// (never whether stdout is a terminal, which `version_outcome` has already
+/// decided by the time this is called).
+pub fn terminal_version_text(ctx: &Context) -> String {
+    let color = ctx.color;
+    let mut out = banner(color);
+    out.push('\n');
+    out.push_str(&format!(
+        "{wto} v{VERSION}\n",
+        wto = style(color, BOLD, "wto"),
+    ));
+    out.push_str(&format!("{}\n", style(color, BOLD, "dependencies")));
+    for (name, requirement) in DEPENDENCIES {
+        out.push_str(&format!("  {} {requirement}\n", style(color, CYAN, name),));
+    }
+    out
 }
 
 /// Builds the compact usage hint of R-GRM-08 (unknown command / unknown

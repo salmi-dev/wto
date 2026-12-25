@@ -64,8 +64,12 @@ pub const RED: &str = "\u{1b}[31m";
 pub const GREEN: &str = "\u{1b}[32m";
 /// ANSI SGR yellow foreground sequence.
 pub const YELLOW: &str = "\u{1b}[33m";
+/// ANSI SGR blue foreground sequence.
+pub const BLUE: &str = "\u{1b}[34m";
 /// ANSI SGR cyan foreground sequence.
 pub const CYAN: &str = "\u{1b}[36m";
+/// ANSI SGR magenta foreground sequence.
+pub const MAGENTA: &str = "\u{1b}[35m";
 
 /// Wraps `text` in the given ANSI sequence followed by [`RESET`] when `color`
 /// is enabled, and returns `text` unchanged otherwise. Mirrors the shell

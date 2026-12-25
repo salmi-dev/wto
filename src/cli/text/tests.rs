@@ -66,3 +66,51 @@ fn agent_guide_has_no_ansi_escapes_even_when_color_is_enabled() {
     // The shell `cmd_agent` applies no styling; this slice matches it.
     assert!(!agent_guide(&ctx(true)).contains('\u{1b}'));
 }
+
+// --- Terminal `version` text (R-TTY-02, `rust-cli-terminal-output`) -------
+
+#[test]
+fn terminal_version_text_contains_the_banner_version_and_dependency_list() {
+    let text = terminal_version_text(&ctx(false));
+    assert!(text.contains("██╗    ██╗████████╗ ██████╗"));
+    assert!(text.contains(&format!("wto v{VERSION}")));
+    assert!(text.contains("git"));
+    assert!(text.contains("gh"));
+    assert!(text.contains("fzf"));
+    assert!(text.contains("tmux"));
+}
+
+#[test]
+fn terminal_version_text_marks_git_gh_fzf_required_and_tmux_optional() {
+    let text = terminal_version_text(&ctx(false));
+    let git_line = text
+        .lines()
+        .find(|line| line.contains("git "))
+        .expect("git line");
+    let gh_line = text
+        .lines()
+        .find(|line| line.contains("gh "))
+        .expect("gh line");
+    let fzf_line = text
+        .lines()
+        .find(|line| line.contains("fzf"))
+        .expect("fzf line");
+    let tmux_line = text
+        .lines()
+        .find(|line| line.contains("tmux"))
+        .expect("tmux line");
+    assert!(git_line.contains("required"), "{git_line}");
+    assert!(gh_line.contains("required"), "{gh_line}");
+    assert!(fzf_line.contains("required"), "{fzf_line}");
+    assert!(tmux_line.contains("optional"), "{tmux_line}");
+}
+
+#[test]
+fn terminal_version_text_has_no_ansi_escapes_when_color_is_disabled() {
+    assert!(!terminal_version_text(&ctx(false)).contains('\u{1b}'));
+}
+
+#[test]
+fn terminal_version_text_has_ansi_escapes_when_color_is_enabled() {
+    assert!(terminal_version_text(&ctx(true)).contains('\u{1b}'));
+}

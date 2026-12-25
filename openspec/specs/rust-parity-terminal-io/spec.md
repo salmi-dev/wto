@@ -13,8 +13,8 @@ Status: BASELINE.
 
 Verification:
 - T-TTY-01a · existing · "status is the default command and prints json when stdout is not a terminal"
-- T-TTY-01b · planned #13 · under a pseudo-terminal, bare `status` prints the table (banner and box-drawing rows)
-- T-TTY-01c · planned #13 · explicit `--format` overrides the default in both modes
+- T-TTY-01b · existing · "T-TTY-01b under a pseudo-terminal, bare status and bare wto print the banner and box-drawing table"
+- T-TTY-01c · existing · "T-TTY-01c explicit --format overrides the terminal/pipe default in both directions"
 
 #### Scenario: Piped status
 - **WHEN** stdout is a pipe and the user runs `wto`
@@ -28,7 +28,7 @@ Status: BASELINE.
 Verification:
 - T-TTY-02a · existing · "version prints only semver when stdout is not a terminal"
 - T-TTY-02b · existing · "--version prints only semver when stdout is not a terminal"
-- T-TTY-02c · planned #13 · under a pseudo-terminal, version prints banner and dependency lines for git, gh, fzf
+- T-TTY-02c · existing · "T-TTY-02c under a pseudo-terminal, version prints the banner and dependency lines for git, gh, and fzf, with tmux optional"
 
 #### Scenario: Piped version
 - **WHEN** stdout is not a terminal and the user runs `wto version`
@@ -99,7 +99,7 @@ Verification:
 - T-STR-02a · existing · "failed clone reports the failed wto operation and exit code"
 - T-STR-02b · existing · "unknown command prints a clear error and compact hint"
 - T-STR-02c · existing · "T-STR-02c a cancelled picker prints No worktree selected. and an aborted close prints Close aborted., both exit 1" (cancelled picker (`No worktree selected.`) and `Close aborted.` exit 1)
-- T-STR-02d · planned #13 · no failure path exits with any value other than 1 (clap-style exit 2 is absent)
+- T-STR-02d · existing · "T-STR-02d read-only and grammar failures exit 1, never 2" (scoped to the already-implemented read-only grammar/status failure surface; not a claim about the still-deferred mutating commands)
 
 #### Scenario: Failed child
 - **WHEN** `wto create no-such-branch` fails because the remote ref does not exist
@@ -112,7 +112,7 @@ Status: BASELINE.
 
 Verification:
 - T-STR-03a · existing · "unknown command prints a clear error and compact hint"
-- T-STR-03b · planned #13 · error lines start with `error ` under `WTO_COLOR=never`
+- T-STR-03b · existing · "T-STR-03b read-only status and usage error lines start with error under WTO_COLOR=never"
 
 #### Scenario: Plain error
 - **WHEN** a command fails with `WTO_COLOR=never`

@@ -21,6 +21,21 @@ fn run(words: &[&str]) -> Outcome {
     dispatch(&args(words), &ctx(false, false))
 }
 
+/// Creates a fresh temporary directory holding an empty `.bare` directory,
+/// unique per `label`, so [`crate::layout::discovery::discover_base_dir`]
+/// succeeds by walking up for `.bare` alone (no `git` process needed for
+/// discovery itself). Table/status tests that need a real, successful
+/// discovery use this instead of the always-`/` `Context::for_tests` cwd.
+fn managed_base_dir_for_tests(label: &str) -> std::path::PathBuf {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("clock should be after unix epoch")
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("wto-cli-tests-{label}-{stamp}"));
+    std::fs::create_dir_all(dir.join(".bare")).expect("must create .bare directory");
+    dir
+}
+
 // --- Help, agent, version -------------------------------------------------
 
 #[test]
@@ -60,14 +75,16 @@ fn version_ignores_further_arguments() {
 }
 
 #[test]
-fn version_is_deferred_when_stdout_is_a_terminal() {
+fn version_on_a_terminal_prints_the_banner_and_dependency_list() {
     let out = dispatch(&args(&["version"]), &ctx(false, true));
-    assert_eq!(out.exit_code, 1);
-    assert!(out.stdout.is_empty());
-    assert!(
-        out.stderr
-            .contains("error Not implemented yet: version in a terminal")
-    );
+    assert_eq!(out.exit_code, 0);
+    assert!(out.stderr.is_empty());
+    assert!(out.stdout.contains("██╗    ██╗████████╗ ██████╗"));
+    assert!(out.stdout.contains(&format!("wto v{}", text::VERSION)));
+    assert!(out.stdout.contains("git"));
+    assert!(out.stdout.contains("gh"));
+    assert!(out.stdout.contains("fzf"));
+    assert!(out.stdout.contains("tmux"));
 }
 
 #[test]
@@ -192,11 +209,54 @@ fn every_deferred_command_fails_explicitly_without_a_process() {
 }
 
 #[test]
-fn status_table_is_deferred_with_its_own_message_not_the_old_blanket_one() {
-    // The status table (R-JSN-06) and PTY behavior stay deferred, now with
-    // the more specific `status table` message (not the old blanket
-    // `Not implemented yet: status`), on a terminal by default and with an
-    // explicit `--format table` on any stdout.
+fn status_table_renders_on_both_terminal_and_non_terminal_stdout() {
+    // `--format table` always renders (R-JSN-06), regardless of whether
+    // stdout is a terminal; it no longer defers. An empty managed base
+    // directory (no real `git`) is enough: discovery only needs `.bare` to
+    // exist on disk, and worktree enumeration tolerates a missing `git`
+    // (R-DEL-08), rendering a header-only table.
+    let base_dir = managed_base_dir_for_tests("table-render");
+    for stdout_is_terminal in [false, true] {
+        let mut test_ctx = ctx(false, stdout_is_terminal);
+        test_ctx.cwd = base_dir.clone();
+        let out = dispatch(&args(&["status", "--format", "table"]), &test_ctx);
+        assert_eq!(out.exit_code, 0, "stdout_is_terminal={stdout_is_terminal}");
+        assert!(
+            out.stderr.is_empty(),
+            "stdout_is_terminal={stdout_is_terminal}"
+        );
+        assert!(
+            out.stdout.contains("│ here │ worktree"),
+            "stdout_is_terminal={stdout_is_terminal}: {:?}",
+            out.stdout
+        );
+    }
+    std::fs::remove_dir_all(&base_dir).ok();
+}
+
+#[test]
+fn bare_default_status_renders_the_table_on_a_terminal_and_json_otherwise() {
+    let base_dir = managed_base_dir_for_tests("bare-default");
+    let mut terminal_ctx = ctx(false, true);
+    terminal_ctx.cwd = base_dir.clone();
+    let terminal_out = dispatch(&args(&[]), &terminal_ctx);
+    assert_eq!(terminal_out.exit_code, 0);
+    assert!(terminal_out.stdout.contains("│ here │ worktree"));
+
+    let mut piped_ctx = ctx(false, false);
+    piped_ctx.cwd = base_dir.clone();
+    let piped_out = dispatch(&args(&[]), &piped_ctx);
+    assert_eq!(piped_out.exit_code, 0);
+    assert!(piped_out.stdout.starts_with("{\"baseDir\":"));
+
+    std::fs::remove_dir_all(&base_dir).ok();
+}
+
+#[test]
+fn status_table_discovery_failure_reports_the_documented_message_with_no_table() {
+    // Outside any managed repository (the `ctx()` fixture's cwd is `/`),
+    // explicit `--format table` and the terminal default both fail with
+    // the discovery message, not a rendered table.
     for words in [
         ["status", "--format", "table"].as_slice(),
         ["worktree", "status", "--format", "table"].as_slice(),
@@ -206,7 +266,7 @@ fn status_table_is_deferred_with_its_own_message_not_the_old_blanket_one() {
         assert!(out.stdout.is_empty(), "words {words:?}");
         assert!(
             out.stderr
-                .contains("error Not implemented yet: status table"),
+                .contains("Run this inside a managed worktree or a directory containing .bare."),
             "words {words:?}: {:?}",
             out.stderr
         );
@@ -214,10 +274,11 @@ fn status_table_is_deferred_with_its_own_message_not_the_old_blanket_one() {
 
     let on_terminal = dispatch(&args(&["status"]), &ctx(false, true));
     assert_eq!(on_terminal.exit_code, 1);
+    assert!(on_terminal.stdout.is_empty());
     assert!(
         on_terminal
             .stderr
-            .contains("error Not implemented yet: status table")
+            .contains("Run this inside a managed worktree or a directory containing .bare.")
     );
 }
 

@@ -66,8 +66,8 @@ Matrix (generated from the requirement blocks; see tasks 5.1):
 <!-- matrix:start -->
 | Requirement | Title | Status | Decisions / open items | Verification |
 |---|---|---|---|---|
-| R-GRM-01 | Command set and worktree namespace | BASELINE; additions (`worktree clone`) are OWNER APPROVED (D5, approved as recommended: strict superset of the shell grammar). | D5 | T-GRM-01a (existing); T-GRM-01b (planned #13); T-GRM-01c (planned #14); T-GRM-01d (planned #13) |
-| R-GRM-02 | Automation flag positions | OWNER APPROVED (D5, approved as recommended: strict superset — every valid shell invocation still works). | D5 | T-GRM-02a (planned #13); T-GRM-02b (planned #14); T-GRM-02c (planned #14); T-GRM-02d (planned #14) |
+| R-GRM-01 | Command set and worktree namespace | BASELINE; additions (`worktree clone`) are OWNER APPROVED (D5, approved as recommended: strict superset of the shell grammar). | D5 | T-GRM-01a (existing); T-GRM-01b (existing); T-GRM-01c (planned #14); T-GRM-01d (existing) |
+| R-GRM-02 | Automation flag positions | OWNER APPROVED (D5, approved as recommended: strict superset — every valid shell invocation still works). | D5 | T-GRM-02a (existing); T-GRM-02b (planned #14); T-GRM-02c (planned #14); T-GRM-02d (planned #14) |
 | R-GRM-03 | Status grammar | BASELINE. | — | T-GRM-03a (existing); T-GRM-03b (existing); T-GRM-03c (existing); T-GRM-03d (existing) |
 | R-GRM-04 | New grammar | BASELINE for grammar. Session semantics are D2 (`-y` alone creates no session) and D2a (OWNER CLARIFICATION: explicit `--tmux`/`--no-tmux` and the retained prompt), verified through R-DEL-07 as T-DEL-07b, T-DEL-07c, and T-DEL-07d (planned #14). | D2, D2a | T-GRM-04a (existing); T-GRM-04b (existing); T-GRM-04c (existing); T-GRM-04d (existing); T-GRM-04e (existing); T-GRM-04f (existing); T-GRM-04g (planned #14) |
 | R-GRM-05 | Create grammar | BASELINE for grammar. Session semantics are D2 (`-y` alone creates no session) and D2a (OWNER CLARIFICATION: explicit `--tmux`/`--no-tmux` and the retained prompt), verified through R-DEL-07 as T-DEL-07b, T-DEL-07c, and T-DEL-07d (planned #14). | D2, D2a | T-GRM-05a (existing); T-GRM-05b (existing); T-GRM-05c (existing); T-GRM-05d (existing) |
@@ -109,14 +109,14 @@ Matrix (generated from the requirement blocks; see tasks 5.1):
 | R-JSN-04 | String escaping and validity | BASELINE for the shell's escaping of backslash, double quote, tab, and carriage return; OWNER CLARIFICATION (D8a: the contract's canonical short forms `\\`, `\"`, `\t`, `\r`, `\n`, with newline serialized as `\n` even though the shell's line-record pipeline cannot preserve it, and every other control character U+0000–U+001F encoded as `\u00xx`; approved in conversation, not recorded on #8; resolves OQ-JSON-1; D8 itself is unchanged). | D8, D8a, DIV-D8a, OQ-JSON-1 | T-JSN-04a (existing); T-JSN-04b (planned #13); T-JSN-04c (existing) |
 | R-JSN-05 | PR enrichment | OWNER APPROVED (D10, approved as recommended: preserve `gh` gating, host fallback, and `--limit 100`). | D10 | T-JSN-05a (existing); T-JSN-05b (existing); T-JSN-05c (existing) |
 | R-JSN-06 | Table output | OWNER APPROVED (D8, approved as recommended: Bats-pinned strings are hard, exact column widths are free). | D8 | T-JSN-06a (existing); T-JSN-06b (existing); T-JSN-06c (existing) |
-| R-TTY-01 | Status format default follows stdout | BASELINE. | — | T-TTY-01a (existing); T-TTY-01b (planned #13); T-TTY-01c (planned #13) |
-| R-TTY-02 | Version output follows stdout | BASELINE. | — | T-TTY-02a (existing); T-TTY-02b (existing); T-TTY-02c (planned #13) |
+| R-TTY-01 | Status format default follows stdout | BASELINE. | — | T-TTY-01a (existing); T-TTY-01b (existing); T-TTY-01c (existing) |
+| R-TTY-02 | Version output follows stdout | BASELINE. | — | T-TTY-02a (existing); T-TTY-02b (existing); T-TTY-02c (existing) |
 | R-TTY-03 | Color control | OWNER APPROVED (D4, approved as recommended: keep shell behavior in Phase 1, i.e. `auto` is not TTY-aware; the compatibility advisor's TTY-aware preference was not adopted). | D4 | T-TTY-03a (existing); T-TTY-03b (existing); T-TTY-03c (existing); T-TTY-03d (existing) |
 | R-TTY-04 | Prompts and standard input | BASELINE, with `-y` qualified by D1/D1a (`close`, R-SAF-01, R-SAF-02; T-SAF-02d) and D2/D2a (`new`/`create` session creation, R-DEL-07; T-DEL-07b–07d). | D1, D1a, D2, D2a | T-TTY-04a (existing); T-TTY-04b (existing); T-TTY-04c (planned #14) |
 | R-TTY-05 | Explicit non-interactive invocations never need a terminal | BASELINE. | — | T-TTY-05a (planned #14); NG-06 |
 | R-STR-01 | Stream split | OWNER APPROVED (D8, approved as recommended: the stream split is part of the hard contract). | D8 | T-STR-01a (existing); T-STR-01b (planned #14); T-STR-01c (existing) |
-| R-STR-02 | Exit codes | OWNER APPROVED (D3, approved as recommended: usage errors keep exit 1). | D3 | T-STR-02a (existing); T-STR-02b (existing); T-STR-02c (existing); T-STR-02d (planned #13) |
-| R-STR-03 | Error line format | BASELINE. | — | T-STR-03a (existing); T-STR-03b (planned #13) |
+| R-STR-02 | Exit codes | OWNER APPROVED (D3, approved as recommended: usage errors keep exit 1). | D3 | T-STR-02a (existing); T-STR-02b (existing); T-STR-02c (existing); T-STR-02d (existing) |
+| R-STR-03 | Error line format | BASELINE. | — | T-STR-03a (existing); T-STR-03b (existing) |
 | R-STR-04 | Missing dependency | BASELINE. | — | T-STR-04a (existing); T-STR-04b (existing) |
 | R-TRC-01 | Every requirement maps to a test or a non-goal | BASELINE. | — | T-TRC-01a (planned #8); T-TRC-01b (planned #8) |
 | R-TRC-02 | Test ID and status vocabulary | BASELINE. | — | T-TRC-02a (planned #8) |

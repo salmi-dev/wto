@@ -13,9 +13,9 @@ Status: BASELINE; additions (`worktree clone`) are OWNER APPROVED (D5, approved 
 
 Verification:
 - T-GRM-01a · existing · "help includes banner, version, and commands"
-- T-GRM-01b · planned #13 · every `worktree <sub>` produces the same stdout, stderr, and exit code as `<sub>` for status, init, version, agent
+- T-GRM-01b · existing · "T-GRM-01b worktree status, init, version, and agent equal their bare commands"
 - T-GRM-01c · planned #14 · `worktree new|create|close` equals `new|create|close` on fixture copies
-- T-GRM-01d · planned #13 · bare `worktree` and `worktree --format json` behave as `status`
+- T-GRM-01d · existing · "T-GRM-01d bare worktree and worktree --format json behave as status"
 
 #### Scenario: Default command is status
 - **WHEN** the user runs `wto` with no arguments inside a managed repository
@@ -31,7 +31,7 @@ Verification:
 Status: OWNER APPROVED (D5, approved as recommended: strict superset — every valid shell invocation still works).
 
 Verification:
-- T-GRM-02a · planned #13 · `-y status` is accepted; `status -y` fails with `Unknown status option: -y`
+- T-GRM-02a · existing · "T-GRM-02a -y status is accepted and status -y fails with Unknown status option: -y"
 - T-GRM-02b · planned #14 · `-y create x`, `create -y x`, `create x -y`(rejected as shell does) behave as shell
 - T-GRM-02c · planned #14 · `-f` after `new` accepted and ignored
 - T-GRM-02d · planned #14 · `--` terminates option parsing for `new -- -weird-branch`
