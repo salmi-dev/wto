@@ -289,17 +289,25 @@ fn catch_all(matches: &ArgMatches) -> Vec<OsString> {
 }
 
 /// `init [directory]` (R-GRM-07): more than one argument is a usage error
-/// that runs before the deferred outcome; otherwise `init` itself is
-/// deferred.
+/// that runs before any mutation; otherwise target resolution,
+/// pre-mutation safety checks, the `git` invocation sequence, and
+/// partial-failure reporting are delegated to [`crate::mutate::init::run`]
+/// (the `rust-cli-init` capability).
 fn init_outcome(args: Vec<OsString>, ctx: &Context) -> Outcome {
     if args.len() > 1 {
-        Outcome::err(error_line(
+        return Outcome::err(error_line(
             ctx,
             &format!("Usage: {} init [directory]", ctx.program_name),
-        ))
-    } else {
-        deferred(ctx, "init")
+        ));
     }
+
+    crate::mutate::init::run(
+        args.first().map(OsString::as_os_str),
+        ctx.color,
+        &ctx.programs.git,
+        &ctx.programs.mkdir,
+        &ctx.programs.extra_env,
+    )
 }
 
 /// `agent` (R-GRM-07, R-GRM-09): any argument is a usage error; otherwise

@@ -109,6 +109,7 @@ fn assemble_status_json_with_no_worktrees_is_an_empty_array_and_skips_gh_and_tmu
         git: fixture_fake_child().into_os_string(),
         gh: OsString::from("wto-test-missing-gh-does-not-exist"),
         tmux: OsString::from("wto-test-missing-tmux-does-not-exist"),
+        mkdir: OsString::from("wto-test-missing-mkdir-does-not-exist"),
         extra_env: fixture.env(),
     };
 
@@ -161,6 +162,7 @@ fn assemble_status_json_enriches_one_worktree_with_gh_and_tmux() {
         git: fixture_fake_child().into_os_string(),
         gh: fixture_fake_child().into_os_string(),
         tmux: fixture_fake_child().into_os_string(),
+        mkdir: OsString::from("wto-test-missing-mkdir-does-not-exist"),
         extra_env: fixture.env(),
     };
 

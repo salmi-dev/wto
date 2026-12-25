@@ -164,11 +164,8 @@ impl ProcessError {
     /// Returns captured child output when this error variant preserved it.
     ///
     /// This accessor is the supported way to inspect child bytes; formatted error text remains
-    /// redacted.
-    ///
-    /// Not yet called by production code (no caller inspects captured output in this slice);
-    /// exercised directly by `process::tests`.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// redacted. Used by `mutate::init` (#14) to surface a failing mutating step's captured
+    /// stderr alongside its own `Failed to <action> (exit N).` message (R-DEL-02).
     pub fn output(&self) -> Option<&CapturedOutput> {
         match self {
             Self::ExpectedNegative { output, .. }
@@ -185,6 +182,42 @@ impl ProcessError {
             | Self::MissingExecutable { .. }
             | Self::Start { .. }
             | Self::Io { output: None, .. } => None,
+        }
+    }
+
+    /// Returns the child's exit code when this error variant observed one directly: a plain
+    /// nonzero exit, an expected-negative or cancelled classification, malformed output on an
+    /// otherwise successful exit, or a post-spawn I/O failure that still captured a child status.
+    /// Returns `None` when no child exit status exists (invalid invocation, invalid working
+    /// directory, missing executable, spawn failure) or the child was terminated by a signal
+    /// instead of exiting. Used by `mutate::init` (#14) to render `Failed to <action> (exit N).`
+    /// from the invocation's real exit code rather than a fabricated placeholder (R-STR-02).
+    pub fn exit_code(&self) -> Option<i32> {
+        match self {
+            Self::NonZeroExit { code, .. }
+            | Self::ExpectedNegative { code, .. }
+            | Self::Cancelled { code, .. }
+            | Self::MalformedOutput { code, .. } => Some(*code),
+            Self::Io { child_code, .. } => *child_code,
+            Self::InvalidInvocation { .. }
+            | Self::InvalidWorkingDirectory { .. }
+            | Self::MissingExecutable { .. }
+            | Self::Start { .. }
+            | Self::SignalTerminated { .. } => None,
+        }
+    }
+
+    /// Returns the terminating signal number when this error variant is `SignalTerminated` (a
+    /// child ended by a Unix signal instead of exiting with a status). Returns `None` for every
+    /// other variant, including one that carries an exit code via [`Self::exit_code`] — the two
+    /// accessors are mutually exclusive. Used by `mutate::init` (#14) to compute the POSIX `$?`
+    /// convention (`128 + signal`) a shell would observe for the same termination, so a
+    /// signal-terminated step is still reported with a deterministic `(exit N).` number instead
+    /// of a fabricated placeholder.
+    pub fn signal(&self) -> Option<i32> {
+        match self {
+            Self::SignalTerminated { signal, .. } => Some(*signal),
+            _ => None,
         }
     }
 

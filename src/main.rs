@@ -7,6 +7,7 @@ use std::path::Path;
 
 mod cli;
 mod layout;
+mod mutate;
 mod process;
 mod status;
 
