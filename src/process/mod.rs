@@ -13,11 +13,10 @@ mod error;
 mod invocation;
 mod runner;
 
-#[allow(unused_imports)] // Used by #13 when command implementations adopt the process runner.
+#[allow(unused_imports)] // Re-exported for a future command (#14) that needs to match specific
+// failure kinds; this read-only status slice only checks success/failure via `Result::ok()`.
 pub use error::{CapturedOutput, ProcessError, ProcessOutput};
-#[allow(unused_imports)] // Used by #13 when command implementations adopt the process runner.
 pub use invocation::{Environment, InputStream, OutputStream, ProcessInvocation, WorkingDirectory};
-#[allow(unused_imports)] // Used by #13 when command implementations adopt the process runner.
 pub use runner::run;
 
 #[cfg(test)]

@@ -68,7 +68,7 @@ Matrix (generated from the requirement blocks; see tasks 5.1):
 |---|---|---|---|---|
 | R-GRM-01 | Command set and worktree namespace | BASELINE; additions (`worktree clone`) are OWNER APPROVED (D5, approved as recommended: strict superset of the shell grammar). | D5 | T-GRM-01a (existing); T-GRM-01b (planned #13); T-GRM-01c (planned #14); T-GRM-01d (planned #13) |
 | R-GRM-02 | Automation flag positions | OWNER APPROVED (D5, approved as recommended: strict superset — every valid shell invocation still works). | D5 | T-GRM-02a (planned #13); T-GRM-02b (planned #14); T-GRM-02c (planned #14); T-GRM-02d (planned #14) |
-| R-GRM-03 | Status grammar | BASELINE. | — | T-GRM-03a (existing); T-GRM-03b (existing); T-GRM-03c (planned #13); T-GRM-03d (planned #13) |
+| R-GRM-03 | Status grammar | BASELINE. | — | T-GRM-03a (existing); T-GRM-03b (existing); T-GRM-03c (existing); T-GRM-03d (existing) |
 | R-GRM-04 | New grammar | BASELINE for grammar. Session semantics are D2 (`-y` alone creates no session) and D2a (OWNER CLARIFICATION: explicit `--tmux`/`--no-tmux` and the retained prompt), verified through R-DEL-07 as T-DEL-07b, T-DEL-07c, and T-DEL-07d (planned #14). | D2, D2a | T-GRM-04a (existing); T-GRM-04b (existing); T-GRM-04c (existing); T-GRM-04d (existing); T-GRM-04e (existing); T-GRM-04f (existing); T-GRM-04g (planned #14) |
 | R-GRM-05 | Create grammar | BASELINE for grammar. Session semantics are D2 (`-y` alone creates no session) and D2a (OWNER CLARIFICATION: explicit `--tmux`/`--no-tmux` and the retained prompt), verified through R-DEL-07 as T-DEL-07b, T-DEL-07c, and T-DEL-07d (planned #14). | D2, D2a | T-GRM-05a (existing); T-GRM-05b (existing); T-GRM-05c (existing); T-GRM-05d (existing) |
 | R-GRM-06 | Worktree selector grammar | BASELINE. | — | T-GRM-06a (existing); T-GRM-06b (existing) |
@@ -83,13 +83,13 @@ Matrix (generated from the requirement blocks; see tasks 5.1):
 | R-DEC-06 | Post-cutover follow-up register | BASELINE (owner direction recorded; nothing here is a decision about the follow-up features themselves). | D9 | T-DEC-06a (planned #8); NG-10; NG-11 |
 | R-DEL-01 | External tools and argument safety | BASELINE behavior (shell uses quoted arguments); the argv-only runner is a design constraint recorded in PLAN §4 Phase 1. | — | T-DEL-01a (existing); T-DEL-01b (planned #14); NG-03 |
 | R-DEL-02 | git delegation and pass-through | BASELINE. | — | T-DEL-02a (existing); T-DEL-02b (existing); T-DEL-02c (planned #14); T-DEL-02d (existing) |
-| R-DEL-03 | gh delegation | OWNER APPROVED (D10, approved as recommended: preserve the `gh` gating, host fallback, and `--limit 100`). | D10 | T-DEL-03a (planned #13); T-DEL-03b (existing); T-DEL-03c (existing); T-DEL-03d (existing) |
+| R-DEL-03 | gh delegation | OWNER APPROVED (D10, approved as recommended: preserve the `gh` gating, host fallback, and `--limit 100`). | D10 | T-DEL-03a (existing); T-DEL-03b (existing); T-DEL-03c (existing); T-DEL-03d (existing) |
 | R-DEL-04 | Fetch before the create picker | OWNER APPROVED (D10, approved as recommended: preserve fetch-before-picker). | D10 | T-DEL-04a (existing); T-DEL-04b (existing) |
 | R-DEL-05 | fzf pickers | BASELINE. | — | T-DEL-05a (existing); T-DEL-05b (existing); T-DEL-05c (existing); NG-06 |
 | R-DEL-06 | Phase 1 retains tmux as the session tool | BASELINE (tmux retained in Phase 1). D2 (R-DEL-07) and D7 (R-SAF-04) qualify specific behavior. | D2, D7, DIV-D2 | T-DEL-06b (planned #9); T-DEL-06c (existing); NG-10 |
 | R-DEL-07 | new/create session creation: -y does not create one implicitly (D2); explicit requests (D2a) | OWNER DIRECTIVE (D2: `-y` does not implicitly create a session) with OWNER CLARIFICATION (D2a: explicit `--tmux`/`--no-tmux` and the retained interactive prompt; approved in conversation, not recorded on #8; resolves OQ-SES-1). Intentional divergence from the shell oracle, which creates and attaches a tmux session under `-y` without `--tmux`/`--no-tmux` (DIV-D2). | D2, D2a, DIV-D2, OQ-SES-1 | T-DEL-07a (existing); T-DEL-07b (planned #14); T-DEL-07c (planned #14); T-DEL-07d (planned #14) |
-| R-DEL-08 | Session read-only lookups | BASELINE. | — | T-DEL-08a (planned #13); T-DEL-08b (planned #13) |
-| R-LAY-01 | Base directory discovery | BASELINE. | — | T-LAY-01a (planned #13); T-LAY-01b (planned #13); T-LAY-01c (planned #13) |
+| R-DEL-08 | Session read-only lookups | BASELINE. | — | T-DEL-08a (existing); T-DEL-08b (existing) |
+| R-LAY-01 | Base directory discovery | BASELINE. | — | T-LAY-01a (existing); T-LAY-01b (existing); T-LAY-01c (existing) |
 | R-LAY-02 | Directory layout and branch paths | BASELINE. | — | T-LAY-02a (existing); T-LAY-02b (existing); T-LAY-02c (existing); T-LAY-02d (existing) |
 | R-LAY-03 | Path sanitization | BASELINE. | — | T-LAY-03a (existing); T-LAY-03b (existing) |
 | R-LAY-04 | PR worktree naming | OWNER APPROVED (D10, approved as recommended: preserve the `refs/pull/<n>/head` fetch and `gh` gating). | D10 | T-LAY-04a (existing); T-LAY-04b (existing); T-LAY-04c (existing) |
@@ -102,22 +102,22 @@ Matrix (generated from the requirement blocks; see tasks 5.1):
 | R-SAF-04 | Close step order and branch deletion | OWNER APPROVED (D7, approved as recommended: preserve the shell order — tmux session killed before removal — and revalidate session identity before killing; the integrations advisor's preference for killing after removal was not adopted). | D7 | T-SAF-04a (existing); T-SAF-04b (existing); T-SAF-04c (planned #14) |
 | R-SAF-05 | Validation before mutation | BASELINE. | — | T-SAF-05a (existing); T-SAF-05b (existing); T-SAF-05c (existing); T-SAF-05d (existing); T-SAF-05e (existing) |
 | R-SAF-06 | Partial failure reporting | OWNER APPROVED (D6, approved as recommended: preserve current behavior with no silent atomicity; report completed steps and how to recover). | D6 | T-SAF-06a (existing); T-SAF-06b (existing); T-SAF-06c (planned #14) |
-| R-SAF-07 | No hidden mutation in read-only commands | BASELINE. | — | T-SAF-07a (planned #13); T-SAF-07b (planned #13) |
-| R-JSN-01 | JSON document shape | OWNER APPROVED (D8, approved as recommended: JSON is part of the hard contract). | D8 | T-JSN-01a (existing); T-JSN-01b (planned #13); T-JSN-01c (planned #13) |
-| R-JSN-02 | Worktree object keys and types | OWNER APPROVED (D8, approved as recommended). The key `tmuxSession` is the shell name and the Phase 1 baseline. | D8 | T-JSN-02a (planned #13); T-JSN-02b (existing); T-JSN-02c (planned #13) |
-| R-JSN-03 | Value semantics | BASELINE. | — | T-JSN-03a (existing); T-JSN-03b (existing); T-JSN-03c (existing); T-JSN-03d (planned #13) |
-| R-JSN-04 | String escaping and validity | BASELINE for the shell's escaping of backslash, double quote, tab, and carriage return; OWNER CLARIFICATION (D8a: the contract's canonical short forms `\\`, `\"`, `\t`, `\r`, `\n`, with newline serialized as `\n` even though the shell's line-record pipeline cannot preserve it, and every other control character U+0000–U+001F encoded as `\u00xx`; approved in conversation, not recorded on #8; resolves OQ-JSON-1; D8 itself is unchanged). | D8, D8a, DIV-D8a, OQ-JSON-1 | T-JSN-04a (planned #13); T-JSN-04b (planned #13); T-JSN-04c (existing) |
-| R-JSN-05 | PR enrichment | OWNER APPROVED (D10, approved as recommended: preserve `gh` gating, host fallback, and `--limit 100`). | D10 | T-JSN-05a (planned #13); T-JSN-05b (planned #13); T-JSN-05c (planned #13) |
+| R-SAF-07 | No hidden mutation in read-only commands | BASELINE. | — | T-SAF-07a (existing); T-SAF-07b (existing) |
+| R-JSN-01 | JSON document shape | OWNER APPROVED (D8, approved as recommended: JSON is part of the hard contract). | D8 | T-JSN-01a (existing); T-JSN-01b (existing); T-JSN-01c (existing) |
+| R-JSN-02 | Worktree object keys and types | OWNER APPROVED (D8, approved as recommended). The key `tmuxSession` is the shell name and the Phase 1 baseline. | D8 | T-JSN-02a (existing); T-JSN-02b (existing); T-JSN-02c (existing) |
+| R-JSN-03 | Value semantics | BASELINE. | — | T-JSN-03a (existing); T-JSN-03b (existing); T-JSN-03c (existing); T-JSN-03d (existing) |
+| R-JSN-04 | String escaping and validity | BASELINE for the shell's escaping of backslash, double quote, tab, and carriage return; OWNER CLARIFICATION (D8a: the contract's canonical short forms `\\`, `\"`, `\t`, `\r`, `\n`, with newline serialized as `\n` even though the shell's line-record pipeline cannot preserve it, and every other control character U+0000–U+001F encoded as `\u00xx`; approved in conversation, not recorded on #8; resolves OQ-JSON-1; D8 itself is unchanged). | D8, D8a, DIV-D8a, OQ-JSON-1 | T-JSN-04a (existing); T-JSN-04b (planned #13); T-JSN-04c (existing) |
+| R-JSN-05 | PR enrichment | OWNER APPROVED (D10, approved as recommended: preserve `gh` gating, host fallback, and `--limit 100`). | D10 | T-JSN-05a (existing); T-JSN-05b (existing); T-JSN-05c (existing) |
 | R-JSN-06 | Table output | OWNER APPROVED (D8, approved as recommended: Bats-pinned strings are hard, exact column widths are free). | D8 | T-JSN-06a (existing); T-JSN-06b (existing); T-JSN-06c (existing) |
 | R-TTY-01 | Status format default follows stdout | BASELINE. | — | T-TTY-01a (existing); T-TTY-01b (planned #13); T-TTY-01c (planned #13) |
 | R-TTY-02 | Version output follows stdout | BASELINE. | — | T-TTY-02a (existing); T-TTY-02b (existing); T-TTY-02c (planned #13) |
 | R-TTY-03 | Color control | OWNER APPROVED (D4, approved as recommended: keep shell behavior in Phase 1, i.e. `auto` is not TTY-aware; the compatibility advisor's TTY-aware preference was not adopted). | D4 | T-TTY-03a (existing); T-TTY-03b (existing); T-TTY-03c (existing); T-TTY-03d (existing) |
 | R-TTY-04 | Prompts and standard input | BASELINE, with `-y` qualified by D1/D1a (`close`, R-SAF-01, R-SAF-02; T-SAF-02d) and D2/D2a (`new`/`create` session creation, R-DEL-07; T-DEL-07b–07d). | D1, D1a, D2, D2a | T-TTY-04a (existing); T-TTY-04b (existing); T-TTY-04c (planned #14) |
 | R-TTY-05 | Explicit non-interactive invocations never need a terminal | BASELINE. | — | T-TTY-05a (planned #14); NG-06 |
-| R-STR-01 | Stream split | OWNER APPROVED (D8, approved as recommended: the stream split is part of the hard contract). | D8 | T-STR-01a (planned #13); T-STR-01b (planned #14); T-STR-01c (existing) |
+| R-STR-01 | Stream split | OWNER APPROVED (D8, approved as recommended: the stream split is part of the hard contract). | D8 | T-STR-01a (existing); T-STR-01b (planned #14); T-STR-01c (existing) |
 | R-STR-02 | Exit codes | OWNER APPROVED (D3, approved as recommended: usage errors keep exit 1). | D3 | T-STR-02a (existing); T-STR-02b (existing); T-STR-02c (existing); T-STR-02d (planned #13) |
 | R-STR-03 | Error line format | BASELINE. | — | T-STR-03a (existing); T-STR-03b (planned #13) |
-| R-STR-04 | Missing dependency | BASELINE. | — | T-STR-04a (existing); T-STR-04b (planned #13) |
+| R-STR-04 | Missing dependency | BASELINE. | — | T-STR-04a (existing); T-STR-04b (existing) |
 | R-TRC-01 | Every requirement maps to a test or a non-goal | BASELINE. | — | T-TRC-01a (planned #8); T-TRC-01b (planned #8) |
 | R-TRC-02 | Test ID and status vocabulary | BASELINE. | — | T-TRC-02a (planned #8) |
 | R-TRC-03 | Non-goals register | BASELINE. | — | T-TRC-03a (planned #8); NG-01 |

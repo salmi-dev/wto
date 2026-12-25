@@ -27,6 +27,9 @@ pub enum Environment {
         unset: Vec<OsString>,
     },
     /// Start from an empty environment and set only the listed variables.
+    ///
+    /// Not yet constructed by production code; exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     Empty {
         /// Variables to define in the otherwise-empty child environment.
         set: Vec<(OsString, OsString)>,
@@ -39,11 +42,18 @@ pub enum InputStream {
     /// Connect stdin to `/dev/null`.
     Null,
     /// Inherit stdin from the caller.
+    ///
+    /// Reserved for a future interactive command (for example #14's `tmux` attach); not
+    /// constructed by this read-only status slice or its tests.
+    #[allow(dead_code)]
     Inherit,
     /// Supply exact bytes via a dedicated writer thread.
     ///
     /// If the child closes stdin early, a `BrokenPipe` while writing these bytes is treated as
     /// benign and exit-status classification decides the outcome.
+    ///
+    /// Not yet constructed by production code; exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     Bytes(Vec<u8>),
 }
 
@@ -53,8 +63,14 @@ pub enum OutputStream {
     /// Capture bytes into memory.
     Capture,
     /// Inherit the stream from the caller.
+    ///
+    /// Not yet constructed by production code; exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     Inherit,
     /// Connect the stream to `/dev/null`.
+    ///
+    /// Not yet constructed by production code; exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     Null,
 }
 
@@ -114,6 +130,10 @@ impl ProcessInvocation {
     /// Configures nonzero exit codes that represent expected-negative outcomes.
     ///
     /// Values must be within `1..=255`; validation happens when [`super::run`] is called.
+    ///
+    /// Not yet called by production code (no caller classifies a negative exit code in this
+    /// slice); exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn with_negative_exit_codes(mut self, codes: Vec<i32>) -> Self {
         self.negative_exit_codes = codes;
         self
@@ -122,17 +142,29 @@ impl ProcessInvocation {
     /// Configures nonzero exit codes that represent user cancellation.
     ///
     /// Values must be within `1..=255`; validation happens when [`super::run`] is called.
+    ///
+    /// Not yet called by production code (no caller classifies a cancellation exit code in
+    /// this slice); exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn with_cancel_exit_codes(mut self, codes: Vec<i32>) -> Self {
         self.cancel_exit_codes = codes;
         self
     }
 
     /// Returns the caller-supplied tool label used in formatted errors.
+    ///
+    /// Reserved for a future caller that needs to introspect an invocation's own labels (for
+    /// example a logging helper); callers currently read the fields directly within this
+    /// crate, and `ProcessError`'s own `Display`/`Debug` carry the labels for formatted output.
+    #[allow(dead_code)]
     pub fn tool(&self) -> &'static str {
         self.tool
     }
 
     /// Returns the caller-supplied operation label used in formatted errors.
+    ///
+    /// See [`Self::tool`]: reserved for the same future use, currently unused.
+    #[allow(dead_code)]
     pub fn operation(&self) -> &'static str {
         self.operation
     }

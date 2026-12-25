@@ -13,8 +13,8 @@ Status: OWNER APPROVED (D8, approved as recommended: JSON is part of the hard co
 
 Verification:
 - T-JSN-01a · existing · "status is the default command and prints json when stdout is not a terminal"
-- T-JSN-01b · planned #13 · output parses as one JSON value, is one line plus newline, and key order is `baseDir`, `worktrees`
-- T-JSN-01c · planned #13 · bare repository entry is absent from `worktrees`
+- T-JSN-01b · existing · "T-JSN-01b status --format json output is one line with a trailing newline, in baseDir then worktrees key order"
+- T-JSN-01c · existing · "T-JSN-01c status --format json excludes the bare repository from worktrees"
 
 #### Scenario: Single-line JSON
 - **WHEN** a managed repository has two worktrees and the user runs `wto status --format json`
@@ -26,9 +26,9 @@ Each `worktrees[]` element SHALL contain exactly these keys, in this order: `cur
 Status: OWNER APPROVED (D8, approved as recommended). The key `tmuxSession` is the shell name and the Phase 1 baseline.
 
 Verification:
-- T-JSN-02a · planned #13 · key list, order, and value types match this requirement for every worktree
+- T-JSN-02a · existing · "T-JSN-02a every worktree object holds exactly the twelve documented keys, in order, with ahead/behind as numbers"
 - T-JSN-02b · existing · "status is the default command and prints json when stdout is not a terminal" (name, branch, remoteBranch, state keys)
-- T-JSN-02c · planned #13 · with a `tmux` stub reporting a session for a worktree path, `tmuxSession` holds that session name
+- T-JSN-02c · existing · "T-DEL-08b status reports the session name from a recording tmux stub and issues no session-creating or killing call"
 
 #### Scenario: Key set
 - **WHEN** the user runs `wto status --format json` in a fixture with one worktree
@@ -43,7 +43,7 @@ Verification:
 - T-JSN-03a · existing · "status is the default command and prints json when stdout is not a terminal" (clean, origin/main)
 - T-JSN-03b · existing · "T-JSN-03b status JSON values for dirty, missing-path, detached, ahead, behind, and no-upstream worktrees" (dirty, missing-path, detached, ahead/behind, and no-upstream fixtures)
 - T-JSN-03c · existing · "T-JSN-03c status without gh reports pr #<n> and prState unknown for a <repo>-PR<n> branch" (`pr` for a `<repo>-PR<n>` branch with `gh` unavailable is `#<n>` with `prState` `unknown`)
-- T-JSN-03d · planned #13 · `current` true inside a nested subdirectory of exactly one worktree
+- T-JSN-03d · existing · "T-JSN-03d current is true only for the worktree containing a subdirectory two levels below its root"
 
 #### Scenario: Missing worktree path
 - **WHEN** a registered worktree directory has been deleted
@@ -55,7 +55,7 @@ String values SHALL be valid JSON. The contract uses the canonical short forms: 
 Status: BASELINE for the shell's escaping of backslash, double quote, tab, and carriage return; OWNER CLARIFICATION (D8a: the contract's canonical short forms `\\`, `\"`, `\t`, `\r`, `\n`, with newline serialized as `\n` even though the shell's line-record pipeline cannot preserve it, and every other control character U+0000–U+001F encoded as `\u00xx`; approved in conversation, not recorded on #8; resolves OQ-JSON-1; D8 itself is unchanged).
 
 Verification:
-- T-JSN-04a · planned #13 · branch/path containing `"` and `\` yield parseable JSON with the original value
+- T-JSN-04a · existing · "T-JSN-04a a worktree path containing a double quote or a backslash round-trips through status --format json"
 - T-JSN-04b · planned #13 · strings containing each remaining control value (U+0000–U+0008, U+000B, U+000C, U+000E–U+001F) serialize to valid JSON using lowercase `\u00xx` escapes, and parsing the output returns the original string (round trip)
 - T-JSN-04c · existing · "T-JSN-04c D8a shell baseline: control characters are emitted raw, an embedded newline is lost, and NUL cannot occur" (shell oracle characterization of control strings (documentation test plan only, no Rust behavior): non-newline controls (U+0001–U+0008, U+000B, U+000C, U+000E–U+001F) are emitted raw, an embedded newline is lost or split by the line-oriented pipeline instead of being escaped as `\n`, and NUL cannot occur in a shell string or path)
 
@@ -73,9 +73,9 @@ Verification:
 Status: OWNER APPROVED (D10, approved as recommended: preserve `gh` gating, host fallback, and `--limit 100`).
 
 Verification:
-- T-JSN-05a · planned #13 · stub `gh` returning one PR: `pr`, `prState`, `prUrl` populated for the matching worktree only
-- T-JSN-05b · planned #13 · stub `gh` failing: exit 0, PR fields use fallbacks
-- T-JSN-05c · planned #13 · stub `gh` records its argv: contains `--state all --limit 100`
+- T-JSN-05a · existing · "T-JSN-05a a matching gh PR record populates pr, prState, and prUrl for only the matching worktree"
+- T-JSN-05b · existing · "T-JSN-05b status still exits 0 with pr/prState/prUrl fallbacks when gh pr list fails"
+- T-JSN-05c · existing · "T-JSN-05c status's gh pr list argv contains --state all --limit 100"
 
 #### Scenario: gh failure
 - **WHEN** `gh pr list` exits non-zero

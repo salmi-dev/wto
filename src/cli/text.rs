@@ -99,6 +99,22 @@ pub fn help_text(ctx: &Context) -> String {
     )
 }
 
+/// Builds `status --help`/`worktree status --help` text (R-GRM-03): a
+/// static usage line for `--format table|json` and a short description, no
+/// repository access, no `git`/`gh`/`tmux` process.
+pub fn status_help_text(ctx: &Context) -> String {
+    let color = ctx.color;
+    let p = &ctx.program_name;
+    format!(
+        "{usage_header}: {p} status [--format table|json]\n\
+         \n\
+         Show managed worktrees with branch, remote, PR, tmux, and repository status.\n\
+         When stdout is not a terminal, JSON is used by default.\n",
+        usage_header = style(color, BOLD, "Usage"),
+        p = p,
+    )
+}
+
 /// Builds the compact usage hint of R-GRM-08 (unknown command / unknown
 /// `worktree` subcommand): the usage line, the command list, the `worktree`
 /// pointer, the `agent` pointer, and the `--help` pointer, without the full

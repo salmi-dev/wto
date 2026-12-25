@@ -6,13 +6,16 @@ use std::io::{IsTerminal, Write};
 use std::path::Path;
 
 mod cli;
-#[allow(dead_code)] // Used by #13 when command implementations adopt the process runner.
+mod layout;
 mod process;
+mod status;
 
 /// Builds the dispatch [`cli::Context`] from the real process environment:
 /// the program name is the basename of `argv[0]` (falling back to `wto`),
-/// color follows [`cli::style::color_enabled_from_process_env`], and the
-/// terminal flag follows stdout.
+/// color follows [`cli::style::color_enabled_from_process_env`], the
+/// terminal flag follows stdout, `cwd` is the real current directory
+/// (falling back to `.` if it cannot be read), and the `git`/`gh`/`tmux`
+/// programs are the real executables ([`status::Programs::system`]).
 fn context_from_env(argv0: Option<&OsString>) -> cli::Context {
     let program_name = argv0
         .map(Path::new)
@@ -25,6 +28,8 @@ fn context_from_env(argv0: Option<&OsString>) -> cli::Context {
         program_name,
         color: cli::style::color_enabled_from_process_env(),
         stdout_is_terminal: std::io::stdout().is_terminal(),
+        cwd: std::env::current_dir().unwrap_or_else(|_| Path::new(".").to_path_buf()),
+        programs: status::Programs::system(),
     }
 }
 

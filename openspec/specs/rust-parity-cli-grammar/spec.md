@@ -48,8 +48,8 @@ Status: BASELINE.
 Verification:
 - T-GRM-03a · existing · "--format can force default status output without naming status"
 - T-GRM-03b · existing · "status --format table prints a banner and box-drawing table"
-- T-GRM-03c · planned #13 · missing value, invalid value, unknown option error text and exit 1
-- T-GRM-03d · planned #13 · `status --help` text and exit 0
+- T-GRM-03c · existing · "T-GRM-03c status format validation: missing value, invalid value, and unknown option"
+- T-GRM-03d · existing · "T-GRM-03d status --help and worktree status --help print usage and exit 0"
 
 #### Scenario: Invalid format
 - **WHEN** the user runs `wto status --format yaml`

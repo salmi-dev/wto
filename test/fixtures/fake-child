@@ -1,5 +1,44 @@
 #!/bin/sh
 
+# Record mode: generic canned-response stand-in used by Rust unit tests that
+# exercise src/status and src/layout through src/process/runner.rs (the
+# tracked fake-child fixture doubling for git/gh/tmux). Selected by the
+# FAKE_CHILD_MODE=record environment variable (never by argv[0]), so every
+# existing argv[0]-dispatched mode below is unaffected. Every call is appended
+# to FAKE_CHILD_CALLS_FILE as a `call` line followed by one `arg=<value>`
+# line per argument. With FAKE_CHILD_RESPONSES_DIR set, each successive call
+# (1-indexed, tracked in a counter file alongside the calls file) reads
+# `<dir>/<n>.stdout` and `<dir>/<n>.exit` (stdout empty and exit 0 when
+# absent). Without a responses directory, every call uses the single
+# FAKE_CHILD_STDOUT_FILE/FAKE_CHILD_STDERR_FILE/FAKE_CHILD_EXIT_CODE values.
+if [ "${FAKE_CHILD_MODE:-}" = record ]; then
+	calls_file=${FAKE_CHILD_CALLS_FILE:?FAKE_CHILD_CALLS_FILE is not set}
+	{
+		printf 'call\n'
+		for arg in "$@"; do
+			printf 'arg=%s\n' "$arg"
+		done
+	} >>"$calls_file"
+
+	if [ -n "${FAKE_CHILD_RESPONSES_DIR:-}" ]; then
+		counter_file=$calls_file.counter
+		n=0
+		[ ! -f "$counter_file" ] || n=$(cat "$counter_file")
+		n=$((n + 1))
+		printf '%s' "$n" >"$counter_file"
+		stdout_file="${FAKE_CHILD_RESPONSES_DIR}/$n.stdout"
+		exit_file="${FAKE_CHILD_RESPONSES_DIR}/$n.exit"
+		[ ! -f "$stdout_file" ] || cat "$stdout_file"
+		code=0
+		[ ! -f "$exit_file" ] || code=$(cat "$exit_file")
+		exit "$code"
+	fi
+
+	[ -z "${FAKE_CHILD_STDOUT_FILE:-}" ] || cat "$FAKE_CHILD_STDOUT_FILE"
+	[ -z "${FAKE_CHILD_STDERR_FILE:-}" ] || cat "$FAKE_CHILD_STDERR_FILE" >&2
+	exit "${FAKE_CHILD_EXIT_CODE:-0}"
+fi
+
 mode=${1-}
 if [ -n "$mode" ]; then
 	shift

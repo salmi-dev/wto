@@ -82,7 +82,7 @@ Primary data (status table and JSON, version, help, agent guide) SHALL be writte
 Status: OWNER APPROVED (D8, approved as recommended: the stream split is part of the hard contract).
 
 Verification:
-- T-STR-01a · planned #13 · `status --format json` leaves stderr empty on a healthy fixture
+- T-STR-01a · existing · "T-STR-01a status --format json leaves stderr empty on a healthy fixture"
 - T-STR-01b · planned #14 · `new -y --no-tmux` writes `ok …` lines to stderr and nothing to stdout
 - T-STR-01c · existing · "failed clone reports the failed wto operation and exit code" (git stderr plus wto error both visible)
 
@@ -125,7 +125,7 @@ Status: BASELINE.
 
 Verification:
 - T-STR-04a · existing · "T-STR-04a a missing gh (create), fzf (picker), or git (init) reports the dependency, exits 1, and changes nothing" (run with a PATH lacking `gh` (create), `fzf` (picker), `git` (init) and assert message, exit 1, and no mutation)
-- T-STR-04b · planned #13 · status with `gh` absent still succeeds with no PR data
+- T-STR-04b · existing · "T-STR-04b status succeeds with gh absent from PATH, with no PR data"
 
 #### Scenario: Missing fzf
 - **WHEN** the user runs `wto close` with no selector and `fzf` is not installed

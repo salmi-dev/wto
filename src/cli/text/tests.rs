@@ -4,11 +4,7 @@ use super::*;
 use crate::cli::Context;
 
 fn ctx(color: bool) -> Context {
-    Context {
-        program_name: "wto".to_string(),
-        color,
-        stdout_is_terminal: false,
-    }
+    Context::for_tests("wto", color, false)
 }
 
 #[test]
@@ -31,11 +27,7 @@ fn help_text_contains_the_bats_pinned_strings() {
 
 #[test]
 fn help_text_uses_the_given_program_name() {
-    let text = help_text(&Context {
-        program_name: "custom-wto".to_string(),
-        color: false,
-        stdout_is_terminal: false,
-    });
+    let text = help_text(&Context::for_tests("custom-wto", false, false));
     assert!(text.contains("custom-wto init [directory]"));
 }
 

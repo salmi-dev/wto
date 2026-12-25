@@ -9,24 +9,57 @@
 //! the outcome, so the dispatch logic stays testable without a process.
 
 use std::ffi::OsString;
+use std::path::PathBuf;
 
 use clap::{Arg, ArgAction, ArgMatches, Command as ClapCmd};
 
 pub mod style;
 pub mod text;
 
+mod status;
+
 /// Explicit context the dispatcher needs instead of reading the environment
 /// itself: the program name to show in usage text (the basename of
 /// `argv[0]`, falling back to `wto`), whether ANSI color is enabled
-/// (R-TTY-03), and whether stdout is a terminal (R-TTY-02).
+/// (R-TTY-03), whether stdout is a terminal (R-TTY-02), the process's
+/// current working directory (R-LAY-01 discovery's starting point and
+/// `status`'s `current`-worktree marker), and the external `git`/`gh`/
+/// `tmux` programs `status` invokes through [`crate::process::run`].
 pub struct Context {
     /// Program name shown in usage, hint, and agent-guide text.
     pub program_name: String,
     /// Whether ANSI color is enabled, from [`style::color_enabled`].
     pub color: bool,
     /// Whether stdout is a terminal; selects the deferred terminal `version`
-    /// outcome instead of the bare semver.
+    /// outcome instead of the bare semver, and the deferred status table
+    /// outcome instead of JSON.
     pub stdout_is_terminal: bool,
+    /// The process's current working directory, used as the starting point
+    /// for base-directory discovery (R-LAY-01) and to mark the `current`
+    /// worktree (R-JSN-03).
+    pub cwd: PathBuf,
+    /// The `git`/`gh`/`tmux` programs `status` runs through the process
+    /// runner; production uses [`crate::status::Programs::system`], tests
+    /// inject the tracked fake-child fixture.
+    pub programs: crate::status::Programs,
+}
+
+#[cfg(test)]
+impl Context {
+    /// Builds a `Context` for dispatcher/text unit tests: `cwd` is `/` (not
+    /// a managed repository, so discovery fails fast and deterministically)
+    /// and the `git`/`gh`/`tmux` programs are guaranteed-absent names
+    /// ([`crate::status::Programs::missing_for_tests`]), so no test in this
+    /// module depends on a real `git`/`gh`/`tmux`.
+    pub fn for_tests(program_name: &str, color: bool, stdout_is_terminal: bool) -> Self {
+        Context {
+            program_name: program_name.to_string(),
+            color,
+            stdout_is_terminal,
+            cwd: PathBuf::from("/"),
+            programs: crate::status::Programs::missing_for_tests(),
+        }
+    }
 }
 
 /// The result of dispatching one command line: text for each stream and an
@@ -194,7 +227,7 @@ pub fn dispatch(args: &[OsString], ctx: &Context) -> Outcome {
         return version_outcome(ctx);
     }
 
-    dispatch_subcommand(matches.subcommand(), ctx)
+    dispatch_subcommand(matches.subcommand(), &matches, ctx)
 }
 
 /// Dispatches the top-level command word, already tokenized by clap into
@@ -203,11 +236,16 @@ pub fn dispatch(args: &[OsString], ctx: &Context) -> Outcome {
 /// be absent while still selecting a command), `Some((name, sub_matches))`
 /// for a recognized word or the `worktree` namespace, and `Some((word,
 /// _))` for any other word, which clap's external-subcommand catch-all
-/// hands back verbatim (R-GRM-08).
-fn dispatch_subcommand(subcommand: Option<(&str, &ArgMatches)>, ctx: &Context) -> Outcome {
+/// hands back verbatim (R-GRM-08). `matches` is the top-level `ArgMatches`,
+/// read only for its own `--format` when `subcommand` is `None`.
+fn dispatch_subcommand(
+    subcommand: Option<(&str, &ArgMatches)>,
+    matches: &ArgMatches,
+    ctx: &Context,
+) -> Outcome {
     match subcommand {
-        None => deferred(ctx, "status"),
-        Some(("status", _)) => deferred(ctx, "status"),
+        None => status::resolve_bare_format(matches, ctx),
+        Some(("status", sub_matches)) => status::status_outcome(catch_all(sub_matches), ctx),
         Some(("init", sub_matches)) => init_outcome(catch_all(sub_matches), ctx),
         Some(("clone", _)) => deferred(ctx, "clone"),
         Some(("new", _)) => deferred(ctx, "new"),
@@ -222,11 +260,13 @@ fn dispatch_subcommand(subcommand: Option<(&str, &ArgMatches)>, ctx: &Context) -
 }
 
 /// Dispatches a `worktree <sub>` command word, mirroring
-/// [`dispatch_subcommand`] for the namespace of R-GRM-01.
+/// [`dispatch_subcommand`] for the namespace of R-GRM-01. `matches` is the
+/// `worktree` subcommand's own `ArgMatches`, read for its own `--format`
+/// when no further word follows (bare `wto worktree`).
 fn dispatch_worktree(matches: &ArgMatches, ctx: &Context) -> Outcome {
     match matches.subcommand() {
-        None => deferred(ctx, "status"),
-        Some(("status", _)) => deferred(ctx, "status"),
+        None => status::resolve_bare_format(matches, ctx),
+        Some(("status", sub_matches)) => status::status_outcome(catch_all(sub_matches), ctx),
         Some(("init", sub_matches)) => init_outcome(catch_all(sub_matches), ctx),
         Some(("clone", _)) => deferred(ctx, "clone"),
         Some(("new", _)) => deferred(ctx, "new"),
