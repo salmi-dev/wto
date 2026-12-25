@@ -56,7 +56,7 @@ Status: BASELINE for the shell's escaping of backslash, double quote, tab, and c
 
 Verification:
 - T-JSN-04a · existing · "T-JSN-04a a worktree path containing a double quote or a backslash round-trips through status --format json"
-- T-JSN-04b · planned #13 · strings containing each remaining control value (U+0000–U+0008, U+000B, U+000C, U+000E–U+001F) serialize to valid JSON using lowercase `\u00xx` escapes, and parsing the output returns the original string (round trip)
+- T-JSN-04b · existing · "T-JSN-04b the Rust candidate's status --format json escapes every remaining D8a control character as lowercase u00xx, including a NUL in the PR URL, and skips entirely for the shell oracle"
 - T-JSN-04c · existing · "T-JSN-04c D8a shell baseline: control characters are emitted raw, an embedded newline is lost, and NUL cannot occur" (shell oracle characterization of control strings (documentation test plan only, no Rust behavior): non-newline controls (U+0001–U+0008, U+000B, U+000C, U+000E–U+001F) are emitted raw, an embedded newline is lost or split by the line-oriented pipeline instead of being escaped as `\n`, and NUL cannot occur in a shell string or path)
 
 #### Scenario: Quote in value
