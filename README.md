@@ -165,6 +165,10 @@ shellcheck wto
 bats test
 ```
 
+The Bats suite includes PTY-based output tests. If the `script` utility is not
+on `PATH`, set `WTO_PTY_SCRIPT` to an absolute path for a compatible `script`
+executable before running `bats test`.
+
 OpenSpec keeps active changes under `openspec/changes/`, shared specifications
 under `openspec/specs/`, and completed changes under
 `openspec/changes/archive/`. Useful commands include:
@@ -210,7 +214,7 @@ original value. The contract uses those canonical short forms; the shell
 oracle escapes only backslash, quote, tab, and CR, emits other representable
 controls raw, cannot reliably preserve an embedded newline (line-oriented awk
 pipeline; newline serialization diverges from shell line-record behavior), and
-has no NUL counterpart (T-JSN-04c, existing in #10, characterizes this; T-JSN-04b, planned #13, tests the Rust round trip). OQ-JSON-1 is resolved by D8a, so no open questions remain. The full parity contract and D1–D10 approvals are recorded on #8, which closed after PR #27. The binary-agnostic harness (#9, PR #28), shell-oracle characterization (#10, PR #30), Cargo/Rust CI (#11, PR #29), and process runner (#12, PR #31) are complete. Project #12 is Done/Delivered, #13 is Ready, and #14 remains Blocked by #13. Option A leaves PTY-specific tests assigned to #13/#14 in the OpenSpec traceability specs.
+has no NUL counterpart (T-JSN-04c, existing in #10, characterizes this; T-JSN-04b, now an existing candidate-only Bats test, verifies the Rust round trip). OQ-JSON-1 is resolved by D8a, so no open questions remain. The full parity contract and D1–D10 approvals are recorded on #8, which closed after PR #27. The binary-agnostic harness (#9, PR #28), shell-oracle characterization (#10, PR #30), Cargo/Rust CI (#11, PR #29), process runner (#12, PR #31), and read-only Rust parity (#13, PR #32) are implemented. PR #32 passed 144 Rust unit tests, 83 candidate-focused Bats tests, 150 shell-suite tests, and both Rust CI jobs. Project #13 is Done/Delivered; issue #13 closed on 2026-12-25. #14 is Ready in Project #3. Option A leaves mutating PTY tests to #14 in the OpenSpec traceability specs.
 
 Rust CI runs on pull requests into `next` and pushes to `next`. On Linux
 x86_64 it checks Rust formatting, runs Clippy with warnings denied, and runs
