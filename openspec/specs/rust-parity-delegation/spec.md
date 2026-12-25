@@ -41,7 +41,7 @@ Verification:
 Status: OWNER APPROVED (D10, approved as recommended: preserve the `gh` gating, host fallback, and `--limit 100`).
 
 Verification:
-- T-DEL-03a · planned #13 · stub `gh` argv for `status` (`--state all --limit 100`)
+- T-DEL-03a · existing · "T-DEL-03a status's gh pr list argv carries --repo scoping across remote URL forms, alongside --state all --limit 100"
 - T-DEL-03b · existing · "T-DEL-03b create picker runs gh pr list with --state open --limit 100 and the chooser fields" (stub `gh` argv for `create` picker (`--state open --limit 100`))
 - T-DEL-03c · existing · "T-DEL-03c the gh --repo value is derived from ssh, https, and path-like remote URLs and omitted for a single segment" (`--repo` value derived from `git@host:o/r.git`, `https://host/o/r.git`, and a path-like URL, and omitted for a single-segment value)
 - T-DEL-03d · existing · "T-DEL-03d create without gh fails with Missing dependency: gh and changes nothing" (`create` without `gh` fails with `Missing dependency: gh…`)
@@ -125,8 +125,8 @@ Verification:
 Status: BASELINE.
 
 Verification:
-- T-DEL-08a · planned #13 · `tmux` absent: `status` exits 0 and the session field is `-`
-- T-DEL-08b · planned #13 · `tmux` stub reports a session for a worktree path: the field shows the session name
+- T-DEL-08a · existing · "T-DEL-08a status exits 0 and every tmuxSession field is - when tmux is absent"
+- T-DEL-08b · existing · "T-DEL-08b status reports the session name from a recording tmux stub and issues no session-creating or killing call"
 
 #### Scenario: Tool absent
 - **WHEN** `tmux` is not on `PATH`

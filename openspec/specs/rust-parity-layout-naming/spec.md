@@ -12,9 +12,9 @@ Commands other than `init`, `clone`, `version`, `agent`, and `--help` SHALL loca
 Status: BASELINE.
 
 Verification:
-- T-LAY-01a · planned #13 · status from the base dir, from a nested worktree subdirectory, and through a symlinked path report the same `baseDir`
-- T-LAY-01b · planned #13 · status outside any managed repository fails with the documented message and exit 1
-- T-LAY-01c · planned #13 · discovery via git common dir when run in a worktree whose parent chain lacks `.bare`
+- T-LAY-01a · existing · "T-LAY-01a status reports the same baseDir from the base dir, a nested worktree subdirectory, and a symlinked path"
+- T-LAY-01b · existing · "T-LAY-01b status outside any managed repository fails with the documented message and exit 1"
+- T-LAY-01c · existing · "T-LAY-01c status finds the base dir via the git common-dir fallback from a worktree outside the base dir's own parent chain"
 
 #### Scenario: Outside a managed repository
 - **WHEN** the user runs `wto status` in an unrelated directory

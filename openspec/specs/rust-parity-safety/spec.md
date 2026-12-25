@@ -118,8 +118,8 @@ Verification:
 Status: BASELINE.
 
 Verification:
-- T-SAF-07a · planned #13 · fixture tree and refs snapshot before and after `status`, `version`, `agent`, `--help` are identical
-- T-SAF-07b · planned #13 · `status` with a recording `tmux` stub runs no session-creating or session-killing `tmux` command
+- T-SAF-07a · existing · "T-SAF-07a status, version, agent, and --help leave a fixture's worktree tree and refs unchanged"
+- T-SAF-07b · existing · "T-SAF-07b a recording tmux stub sees only list-sessions during status, never a session-creating or killing call"
 
 #### Scenario: Status is read-only
 - **WHEN** the user runs `wto status`

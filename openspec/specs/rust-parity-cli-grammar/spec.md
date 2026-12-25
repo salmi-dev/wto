@@ -13,9 +13,9 @@ Status: BASELINE; additions (`worktree clone`) are OWNER APPROVED (D5, approved 
 
 Verification:
 - T-GRM-01a · existing · "help includes banner, version, and commands"
-- T-GRM-01b · planned #13 · every `worktree <sub>` produces the same stdout, stderr, and exit code as `<sub>` for status, init, version, agent
+- T-GRM-01b · existing · "T-GRM-01b worktree status, init, version, and agent equal their bare commands"
 - T-GRM-01c · planned #14 · `worktree new|create|close` equals `new|create|close` on fixture copies
-- T-GRM-01d · planned #13 · bare `worktree` and `worktree --format json` behave as `status`
+- T-GRM-01d · existing · "T-GRM-01d bare worktree and worktree --format json behave as status"
 
 #### Scenario: Default command is status
 - **WHEN** the user runs `wto` with no arguments inside a managed repository
@@ -31,7 +31,7 @@ Verification:
 Status: OWNER APPROVED (D5, approved as recommended: strict superset — every valid shell invocation still works).
 
 Verification:
-- T-GRM-02a · planned #13 · `-y status` is accepted; `status -y` fails with `Unknown status option: -y`
+- T-GRM-02a · existing · "T-GRM-02a -y status is accepted and status -y fails with Unknown status option: -y"
 - T-GRM-02b · planned #14 · `-y create x`, `create -y x`, `create x -y`(rejected as shell does) behave as shell
 - T-GRM-02c · planned #14 · `-f` after `new` accepted and ignored
 - T-GRM-02d · planned #14 · `--` terminates option parsing for `new -- -weird-branch`
@@ -48,8 +48,8 @@ Status: BASELINE.
 Verification:
 - T-GRM-03a · existing · "--format can force default status output without naming status"
 - T-GRM-03b · existing · "status --format table prints a banner and box-drawing table"
-- T-GRM-03c · planned #13 · missing value, invalid value, unknown option error text and exit 1
-- T-GRM-03d · planned #13 · `status --help` text and exit 0
+- T-GRM-03c · existing · "T-GRM-03c status format validation: missing value, invalid value, and unknown option"
+- T-GRM-03d · existing · "T-GRM-03d status --help and worktree status --help print usage and exit 0"
 
 #### Scenario: Invalid format
 - **WHEN** the user runs `wto status --format yaml`
@@ -111,7 +111,7 @@ Verification:
 - T-GRM-07b · existing · "init defaults to the current directory and refuses to replace an existing managed repo"
 - T-GRM-07c · existing · "failed clone reports the failed wto operation and exit code"
 - T-GRM-07d · existing · "T-GRM-07d clone with a missing URL, an existing target path, and the default directory prompt" (clone with missing URL, existing target path, and default directory prompt)
-- T-GRM-07e · planned #13 · `init a b` usage error; `agent x` error
+- T-GRM-07e · existing · "T-GRM-07e init a b and agent x fail with the contract usage errors"
 
 #### Scenario: Clone into existing path
 - **WHEN** the user runs `wto clone <url> existing-dir` and `existing-dir` exists
@@ -138,7 +138,7 @@ Status: OWNER APPROVED (D8, approved as recommended: the Bats-pinned strings are
 Verification:
 - T-GRM-09a · existing · "help includes banner, version, and commands"
 - T-GRM-09b · existing · "agent guide documents new --from"
-- T-GRM-09c · planned #13 · `agent` text contains every documented command line and exits 0
+- T-GRM-09c · existing · "T-GRM-09c agent guide documents every command line and exits 0"
 
 #### Scenario: Agent guide
 - **WHEN** the user runs `wto agent`

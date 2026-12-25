@@ -13,8 +13,8 @@ Status: BASELINE.
 
 Verification:
 - T-TTY-01a · existing · "status is the default command and prints json when stdout is not a terminal"
-- T-TTY-01b · planned #13 · under a pseudo-terminal, bare `status` prints the table (banner and box-drawing rows)
-- T-TTY-01c · planned #13 · explicit `--format` overrides the default in both modes
+- T-TTY-01b · existing · "T-TTY-01b under a pseudo-terminal, bare status and bare wto print the banner and box-drawing table"
+- T-TTY-01c · existing · "T-TTY-01c explicit --format overrides the terminal/pipe default in both directions"
 
 #### Scenario: Piped status
 - **WHEN** stdout is a pipe and the user runs `wto`
@@ -28,7 +28,7 @@ Status: BASELINE.
 Verification:
 - T-TTY-02a · existing · "version prints only semver when stdout is not a terminal"
 - T-TTY-02b · existing · "--version prints only semver when stdout is not a terminal"
-- T-TTY-02c · planned #13 · under a pseudo-terminal, version prints banner and dependency lines for git, gh, fzf
+- T-TTY-02c · existing · "T-TTY-02c under a pseudo-terminal, version prints the banner and dependency lines for git, gh, and fzf, with tmux optional"
 
 #### Scenario: Piped version
 - **WHEN** stdout is not a terminal and the user runs `wto version`
@@ -40,9 +40,9 @@ Color SHALL be controlled by `WTO_COLOR`: `always` enables ANSI color, `never` d
 Status: OWNER APPROVED (D4, approved as recommended: keep shell behavior in Phase 1, i.e. `auto` is not TTY-aware; the compatibility advisor's TTY-aware preference was not adopted).
 
 Verification:
-- T-TTY-03a · planned #13 · `WTO_COLOR=always` emits ANSI escapes on piped output
-- T-TTY-03b · planned #13 · `WTO_COLOR=never`, `NO_COLOR=1`, and `TERM=dumb` emit none
-- T-TTY-03c · planned #13 · default `auto` on piped stdout with `TERM=xterm` emits ANSI escapes on stderr messages (shell behavior)
+- T-TTY-03a · existing · "T-TTY-03a WTO_COLOR=always emits ANSI escapes on piped output"
+- T-TTY-03b · existing · "T-TTY-03b WTO_COLOR=never, NO_COLOR, and TERM=dumb emit no ANSI escapes"
+- T-TTY-03c · existing · "T-TTY-03c default auto color with TERM=xterm emits ANSI escapes on piped stderr"
 - T-TTY-03d · existing · "status table distinguishes the remote prefix and divergent local branch with color"
 
 #### Scenario: Disable color
@@ -82,7 +82,7 @@ Primary data (status table and JSON, version, help, agent guide) SHALL be writte
 Status: OWNER APPROVED (D8, approved as recommended: the stream split is part of the hard contract).
 
 Verification:
-- T-STR-01a · planned #13 · `status --format json` leaves stderr empty on a healthy fixture
+- T-STR-01a · existing · "T-STR-01a status --format json leaves stderr empty on a healthy fixture"
 - T-STR-01b · planned #14 · `new -y --no-tmux` writes `ok …` lines to stderr and nothing to stdout
 - T-STR-01c · existing · "failed clone reports the failed wto operation and exit code" (git stderr plus wto error both visible)
 
@@ -99,7 +99,7 @@ Verification:
 - T-STR-02a · existing · "failed clone reports the failed wto operation and exit code"
 - T-STR-02b · existing · "unknown command prints a clear error and compact hint"
 - T-STR-02c · existing · "T-STR-02c a cancelled picker prints No worktree selected. and an aborted close prints Close aborted., both exit 1" (cancelled picker (`No worktree selected.`) and `Close aborted.` exit 1)
-- T-STR-02d · planned #13 · no failure path exits with any value other than 1 (clap-style exit 2 is absent)
+- T-STR-02d · existing · "T-STR-02d read-only and grammar failures exit 1, never 2" (scoped to the already-implemented read-only grammar/status failure surface; not a claim about the still-deferred mutating commands)
 
 #### Scenario: Failed child
 - **WHEN** `wto create no-such-branch` fails because the remote ref does not exist
@@ -112,7 +112,7 @@ Status: BASELINE.
 
 Verification:
 - T-STR-03a · existing · "unknown command prints a clear error and compact hint"
-- T-STR-03b · planned #13 · error lines start with `error ` under `WTO_COLOR=never`
+- T-STR-03b · existing · "T-STR-03b read-only status and usage error lines start with error under WTO_COLOR=never"
 
 #### Scenario: Plain error
 - **WHEN** a command fails with `WTO_COLOR=never`
@@ -125,7 +125,7 @@ Status: BASELINE.
 
 Verification:
 - T-STR-04a · existing · "T-STR-04a a missing gh (create), fzf (picker), or git (init) reports the dependency, exits 1, and changes nothing" (run with a PATH lacking `gh` (create), `fzf` (picker), `git` (init) and assert message, exit 1, and no mutation)
-- T-STR-04b · planned #13 · status with `gh` absent still succeeds with no PR data
+- T-STR-04b · existing · "T-STR-04b status succeeds with gh absent from PATH, with no PR data"
 
 #### Scenario: Missing fzf
 - **WHEN** the user runs `wto close` with no selector and `fzf` is not installed

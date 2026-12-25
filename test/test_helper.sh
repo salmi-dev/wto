@@ -682,6 +682,69 @@ assert_parity() {
 	return "$harness_parity_status"
 }
 
+# Print $1 single-quoted for POSIX shell, with any embedded single quote
+# escaped as '\'' (the standard POSIX quoting trick): the inverse of shell
+# word-splitting, so a value with spaces or shell metacharacters survives
+# being rebuilt into one command string.
+harness_quote_one() {
+	harness_quoted_body=$(printf '%s' "$1" | sed "s/'/'\\\\''/g")
+	printf "'%s'" "$harness_quoted_body"
+}
+
+# Print "$@" joined into one space-separated, POSIX-shell-quoted command
+# string (each argument independently quoted by harness_quote_one), for a
+# command runner (`script -c`) that only accepts a single string.
+harness_quote_command() {
+	harness_quoted_command=
+	for harness_quote_arg in "$@"; do
+		harness_quoted_command="$harness_quoted_command $(harness_quote_one "$harness_quote_arg")"
+	done
+	printf '%s' "$harness_quoted_command"
+}
+
+# Locate the `script` executable (util-linux), used to allocate a
+# pseudo-terminal for the PTY Bats tests (T-TTY-01b/c, T-TTY-02c):
+# `WTO_PTY_SCRIPT`, when set, names an absolute path to a `script`-compatible
+# binary directly (for a developer image whose normal `PATH` has none;
+# `PATH` itself is left untouched, so a value here never widens what the
+# program under test can see on `PATH`); otherwise `command -v script` (the
+# expected case on CI and a normal host). Fails, naming the problem, when
+# neither resolves to an executable file.
+harness_find_script() {
+	if [ -n "${WTO_PTY_SCRIPT:-}" ]; then
+		if [ -f "$WTO_PTY_SCRIPT" ] && [ -x "$WTO_PTY_SCRIPT" ]; then
+			printf '%s\n' "$WTO_PTY_SCRIPT"
+			return 0
+		fi
+		printf 'harness: WTO_PTY_SCRIPT is not an executable file: %s\n' "$WTO_PTY_SCRIPT" >&2
+		return 1
+	fi
+	command -v script || {
+		echo 'harness: script executable not found on PATH (set WTO_PTY_SCRIPT to an absolute path on a developer image with none)' >&2
+		return 1
+	}
+}
+
+# Run "$@" under a pseudo-terminal allocated by `script` (util-linux), so the
+# program under test observes isatty(stdout) == true (R-TTY-01/R-TTY-02's
+# terminal branch): prints the program's own stdout and stderr (not any of
+# script's own session-log text; the log file is /dev/null) and returns the
+# program's own exit status (`-e`/`--return`). No test writes to the
+# allocated terminal's input side or resizes it (NG-06): this only makes the
+# program under test believe stdout is a terminal.
+#
+# `script -c` runs the command through `$SHELL` (util-linux), so `SHELL` is
+# pinned to `/bin/sh` for this one invocation: a non-POSIX login shell (for
+# example zsh with a `zshenv` that edits `PATH`) would otherwise override the
+# isolated `PATH` the harness/characterization setup just built, defeating
+# the stub/shim isolation those helpers rely on. `sh -c` reads no startup
+# file, so this does not reintroduce the same hazard.
+harness_run_under_pty() {
+	harness_pty_script=$(harness_find_script) || return 1
+	harness_pty_command=$(harness_quote_command "$@") || return 1
+	SHELL=/bin/sh "$harness_pty_script" -qec "$harness_pty_command" /dev/null
+}
+
 # Per-test setup for every suite: resolve the binary and expected version, then
 # isolate the environment and install the stubs.
 # shellcheck disable=SC2034 # REPO_ROOT, WTO, and VERSION are read by the Bats tests.

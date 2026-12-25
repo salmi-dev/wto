@@ -19,6 +19,10 @@ impl ProcessOutput {
     ///
     /// This preserves the successful exit code and captured bytes while attaching a
     /// caller-defined static parse reason.
+    ///
+    /// Not yet called by production code (no caller has adopted output parsing in this
+    /// slice); exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn malformed(
         self,
         tool: &'static str,
@@ -144,6 +148,9 @@ pub enum ProcessError {
         output: CapturedOutput,
     },
     /// Caller-provided parser/helper marked successful output as malformed.
+    ///
+    /// Not yet constructed by production code; exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     MalformedOutput {
         tool: &'static str,
         operation: &'static str,
@@ -158,6 +165,10 @@ impl ProcessError {
     ///
     /// This accessor is the supported way to inspect child bytes; formatted error text remains
     /// redacted.
+    ///
+    /// Not yet called by production code (no caller inspects captured output in this slice);
+    /// exercised directly by `process::tests`.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn output(&self) -> Option<&CapturedOutput> {
         match self {
             Self::ExpectedNegative { output, .. }
