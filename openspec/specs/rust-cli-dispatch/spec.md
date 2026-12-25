@@ -83,7 +83,7 @@ Help and error output SHALL follow the color rules of R-TTY-03. Every failure SH
 - **THEN** the binary exits 1 without a panic message
 
 ### Requirement: Temporary errors for deferred mutating commands
-Until implemented, a recognized mutating command SHALL fail with `error Not implemented yet: <command>` on stderr, empty stdout, and exit 1, without starting a process or changing files. This covers `init`, `clone`, `new`, `create`, `tmux`, `close`, and their `worktree` forms. `status` (every format and entry point) and `version` (every stdout mode) are fully implemented and are no longer deferred.
+Until implemented, a recognized mutating command SHALL fail with `error Not implemented yet: <command>` on stderr, empty stdout, and exit 1, without starting a process or changing files. This covers `clone`, `new`, `create`, `tmux`, `close`, and their `worktree` forms. `status` (every format and entry point), `version` (every stdout mode), and `init` (bare and `worktree`) are fully implemented and are no longer deferred.
 
 #### Scenario: Deferred command
 - **WHEN** the user runs `wto new -y feat/x`

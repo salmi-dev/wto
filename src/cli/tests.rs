@@ -176,12 +176,127 @@ fn init_with_two_arguments_fails_with_usage_error() {
 }
 
 #[test]
-fn init_with_zero_or_one_argument_is_deferred_not_a_usage_error() {
+fn init_with_zero_or_one_argument_runs_the_mutate_init_implementation() {
+    // `Context::for_tests` injects guaranteed-absent `git`/`mkdir` program
+    // names (never a real `git`), so both forms reach the same
+    // missing-dependency failure; `src/mutate/init/tests.rs` covers the
+    // full success/failure behavior directly against the tracked
+    // fake-child fixture.
     for words in [["init"].as_slice(), ["init", "dir"].as_slice()] {
         let out = run(words);
         assert_eq!(out.exit_code, 1);
-        assert!(out.stderr.contains("error Not implemented yet: init"));
+        assert!(
+            out.stderr.contains(
+                "error Missing dependency: git. Run 'wto version' to check dependencies."
+            ),
+            "stderr: {}",
+            out.stderr
+        );
+        assert!(!out.stderr.contains("Not implemented yet: init"));
     }
+}
+
+fn fixture_fake_child_program() -> OsString {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("test/fixtures/fake-child")
+        .into_os_string()
+}
+
+#[test]
+fn dispatcher_threads_context_git_and_mkdir_to_the_correct_init_parameter() {
+    // Guards against a parameter swap at `init_outcome`'s call into
+    // `mutate::init::run`: `ctx.programs.git` must reach the
+    // `git_program` position (checked first, by the upfront `git`
+    // dependency probe) and `ctx.programs.mkdir` the `mkdir_program`
+    // position (used only once a missing target directory needs
+    // creating). A real `git` plus a guaranteed-absent `mkdir`, on a
+    // target that does not exist, reaches the mkdir-specific failure
+    // only when the two are not swapped; swapped, the upfront `git`
+    // check would see the absent program instead and fail with the
+    // unrelated `Missing dependency: git` message, which this test
+    // would then catch.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("clock should be after unix epoch")
+        .as_nanos();
+    let target = std::env::temp_dir()
+        .join(format!("wto-cli-dispatch-wiring-{stamp}"))
+        .join("missing-child");
+
+    let mut test_ctx = ctx(false, false);
+    test_ctx.programs = crate::status::Programs {
+        git: fixture_fake_child_program(),
+        gh: OsString::from("wto-test-unused-gh-does-not-exist"),
+        tmux: OsString::from("wto-test-unused-tmux-does-not-exist"),
+        mkdir: OsString::from("wto-test-missing-mkdir-dispatch-wiring-does-not-exist"),
+        extra_env: Vec::new(),
+    };
+
+    let out = dispatch(
+        &args(&["init", target.to_str().expect("utf-8 temp path")]),
+        &test_ctx,
+    );
+
+    assert_eq!(out.exit_code, 1);
+    assert!(
+        !out.stderr.contains("Missing dependency: git"),
+        "a parameter swap would reach the upfront git check instead: {}",
+        out.stderr
+    );
+    assert_eq!(
+        out.stderr,
+        format!(
+            "error Failed to create target directory '{}': mkdir create-target-directory: missing executable.\n",
+            target.display()
+        )
+    );
+    assert!(!target.exists());
+}
+
+#[test]
+fn dispatcher_threads_context_extra_env_to_every_mutate_init_invocation() {
+    // The target already exists, so only the three `git` steps run (no
+    // `mkdir` step); the fake-child fixture only enters its
+    // argv-recording mode when `FAKE_CHILD_MODE=record` is present in its
+    // own environment, so a successful run with a populated calls file
+    // proves `ctx.programs.extra_env` reached every invocation
+    // `mutate::init::run` issued, alongside `ctx.programs.git`.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("clock should be after unix epoch")
+        .as_nanos();
+    let target = std::env::temp_dir().join(format!("wto-cli-dispatch-existing-{stamp}"));
+    std::fs::create_dir_all(&target).expect("must create target directory");
+    let calls_file = target.join("calls");
+
+    let mut test_ctx = ctx(false, false);
+    test_ctx.programs = crate::status::Programs {
+        git: fixture_fake_child_program(),
+        gh: OsString::from("wto-test-unused-gh-does-not-exist"),
+        tmux: OsString::from("wto-test-unused-tmux-does-not-exist"),
+        mkdir: fixture_fake_child_program(),
+        extra_env: vec![
+            (OsString::from("FAKE_CHILD_MODE"), OsString::from("record")),
+            (
+                OsString::from("FAKE_CHILD_CALLS_FILE"),
+                calls_file.clone().into_os_string(),
+            ),
+        ],
+    };
+
+    let out = dispatch(
+        &args(&["init", target.to_str().expect("utf-8 temp path")]),
+        &test_ctx,
+    );
+
+    assert_eq!(out.exit_code, 0, "stderr: {}", out.stderr);
+    let calls_text = std::fs::read_to_string(&calls_file).expect("calls file must be written");
+    assert!(
+        calls_text.contains("arg=--bare") && calls_text.contains("arg=--initial-branch=main"),
+        "ctx.programs.git and ctx.programs.extra_env must both reach the git steps: {calls_text}"
+    );
+
+    std::fs::remove_dir_all(&target).ok();
 }
 
 // --- Deferred commands (temporary outcome of this slice) -------------------
