@@ -14,9 +14,13 @@ pub mod worktree;
 
 /// The external program paths `status` invokes through
 /// [`crate::process::run`], plus any extra environment variables applied to
-/// every invocation. Production code uses [`Programs::system`] (the literal
-/// `git`/`gh`/`tmux` names, no extra environment); tests inject the tracked
-/// fake-child fixture and its control variables here instead.
+/// every invocation. Originally built for `status`'s own `git`/`gh`/`tmux`
+/// queries, this bag is also the source of the `git`/`mkdir` programs
+/// `mutate::init` (#14) and later mutating commands use, so every
+/// external-tool path the CLI needs flows through one injectable struct.
+/// Production code uses [`Programs::system`] (the literal executable
+/// names, no extra environment); tests inject the tracked fake-child
+/// fixture and its control variables here instead.
 pub struct Programs {
     /// The `git` executable.
     pub git: OsString,
@@ -24,32 +28,39 @@ pub struct Programs {
     pub gh: OsString,
     /// The `tmux` executable.
     pub tmux: OsString,
+    /// The `mkdir` executable, used by `mutate::init` to create a missing
+    /// target directory as a discrete argv invocation (R-DEL-01, R-DEL-02)
+    /// rather than a standard-library filesystem call.
+    pub mkdir: OsString,
     /// Extra environment variables applied to every invocation (on top of
     /// the inherited process environment).
     pub extra_env: Vec<(OsString, OsString)>,
 }
 
 impl Programs {
-    /// The real `git`/`gh`/`tmux` executables, looked up on `PATH`, with no
-    /// extra environment overrides: what `main` uses in production.
+    /// The real `git`/`gh`/`tmux`/`mkdir` executables, looked up on `PATH`,
+    /// with no extra environment overrides: what `main` uses in production.
     pub fn system() -> Self {
         Programs {
             git: OsString::from("git"),
             gh: OsString::from("gh"),
             tmux: OsString::from("tmux"),
+            mkdir: OsString::from("mkdir"),
             extra_env: Vec::new(),
         }
     }
 
-    /// Test-only `git`/`gh`/`tmux` program names guaranteed absent from
-    /// `PATH`, so any attempt to spawn one fails fast and deterministically
-    /// (`MissingExecutable`) without depending on a real `git`/`gh`/`tmux`.
+    /// Test-only `git`/`gh`/`tmux`/`mkdir` program names guaranteed absent
+    /// from `PATH`, so any attempt to spawn one fails fast and
+    /// deterministically (`MissingExecutable`) without depending on a real
+    /// `git`/`gh`/`tmux`/`mkdir`.
     #[cfg(test)]
     pub fn missing_for_tests() -> Self {
         Programs {
             git: OsString::from("wto-test-missing-git-program-does-not-exist"),
             gh: OsString::from("wto-test-missing-gh-program-does-not-exist"),
             tmux: OsString::from("wto-test-missing-tmux-program-does-not-exist"),
+            mkdir: OsString::from("wto-test-missing-mkdir-program-does-not-exist"),
             extra_env: Vec::new(),
         }
     }
