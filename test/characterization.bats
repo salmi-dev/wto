@@ -40,6 +40,14 @@ setup() {
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"Unknown create option: --bogus"* ]]
 	characterization_assert_snapshot_unchanged
+
+	# The shell inspects only the first post-target argument. Once that
+	# recognized session flag is consumed, later tokens are ignored.
+	characterization_origin_add_branch feature/trailing-extra
+	run "$WTO" create feature/trailing-extra --tmux --bogus </dev/null
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$FX_BASE/feature/trailing-extra" branch --show-current)" = feature/trailing-extra ]
+	harness_tmux_calls_contain new-session -d -s '200| managed | feature/trailing-extra' -c "$FX_BASE/feature/trailing-extra"
 }
 
 @test "T-GRM-05d create main, create <branch>, and create #<n> on a fixture origin" {

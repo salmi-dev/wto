@@ -302,19 +302,11 @@ fn dispatcher_threads_context_extra_env_to_every_mutate_init_invocation() {
 // --- Deferred commands (temporary outcome of this slice) -------------------
 
 #[test]
-fn create_and_close_are_still_deferred() {
-    let deferred = [("create", "create"), ("close", "close")];
-    for (word, expected) in deferred {
-        let out = run(&[word, "-y", "feat/x"]);
-        assert_eq!(out.exit_code, 1, "command {word}");
-        assert!(out.stdout.is_empty());
-        assert!(
-            out.stderr
-                .contains(&format!("error Not implemented yet: {expected}")),
-            "command {word}: {:?}",
-            out.stderr
-        );
-    }
+fn close_is_still_deferred() {
+    let out = run(&["close", "-y", "feat/x"]);
+    assert_eq!(out.exit_code, 1);
+    assert!(out.stdout.is_empty());
+    assert!(out.stderr.contains("error Not implemented yet: close"));
 }
 
 #[test]
@@ -327,6 +319,23 @@ fn new_is_no_longer_deferred_and_runs_its_mutating_entrypoint() {
     for words in [
         ["new", "-y", "feat/x", "--no-tmux"].as_slice(),
         ["worktree", "new", "-y", "feat/x", "--no-tmux"].as_slice(),
+    ] {
+        let out = run(words);
+        assert_eq!(out.exit_code, 1, "words {words:?}");
+        assert!(out.stdout.is_empty(), "words {words:?}");
+        assert!(out.stderr.is_empty(), "words {words:?}: {:?}", out.stderr);
+    }
+}
+
+#[test]
+fn create_is_no_longer_deferred_and_runs_its_mutating_entrypoint() {
+    // `Context::for_tests` injects guaranteed-absent `git` and `gh`, so
+    // `create` reaches its own missing-dependency path. Like `clone` and
+    // `new`, `create` writes command-owned stderr through its prompter, so
+    // the returned `Outcome` keeps stderr empty.
+    for words in [
+        ["create", "-y", "feat/x", "--no-tmux"].as_slice(),
+        ["worktree", "create", "-y", "feat/x", "--no-tmux"].as_slice(),
     ] {
         let out = run(words);
         assert_eq!(out.exit_code, 1, "words {words:?}");
@@ -410,17 +419,10 @@ fn status_table_discovery_failure_reports_the_documented_message_with_no_table()
 }
 
 #[test]
-fn worktree_deferred_commands_report_the_bare_command_name() {
-    for (subcommand, expected) in [("create", "create"), ("close", "close")] {
-        let out = run(&["worktree", subcommand, "-y", "feat/x"]);
-        assert_eq!(out.exit_code, 1, "worktree {subcommand}");
-        assert!(
-            out.stderr
-                .contains(&format!("error Not implemented yet: {expected}")),
-            "stderr: {:?}",
-            out.stderr
-        );
-    }
+fn worktree_close_is_still_deferred_and_reports_the_bare_command_name() {
+    let out = run(&["worktree", "close", "-y", "feat/x"]);
+    assert_eq!(out.exit_code, 1);
+    assert!(out.stderr.contains("error Not implemented yet: close"));
 }
 
 #[test]
@@ -597,14 +599,13 @@ fn format_flag_with_no_value_is_a_missing_value_error_inside_the_worktree_namesp
 }
 
 #[test]
-fn a_deferred_leaf_subcommand_ignores_an_unrecognized_flag_after_it() {
-    // Deferred leaf commands (unlike the now-implemented `status`,
-    // `init`, `clone`, and `new`) still accept arbitrary trailing
-    // arguments, including ones that look like unknown flags, because the
+fn the_deferred_close_subcommand_ignores_an_unrecognized_flag_after_it() {
+    // The remaining deferred leaf command (`close`) still accepts
+    // arbitrary trailing arguments, including unknown flags, because the
     // catch-all argument (not clap's own flag validation) absorbs them.
-    let out = run(&["create", "--bogus-flag"]);
+    let out = run(&["close", "--bogus-flag"]);
     assert_eq!(out.exit_code, 1);
-    assert!(out.stderr.contains("error Not implemented yet: create"));
+    assert!(out.stderr.contains("error Not implemented yet: close"));
 }
 
 #[test]

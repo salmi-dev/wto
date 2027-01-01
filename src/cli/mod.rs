@@ -8,7 +8,7 @@
 //! exit status). It is not itself side-effect-free: the command handlers it
 //! calls perform process I/O through the sole runner
 //! ([`crate::process::run`]) — `status`'s discovery and enrichment calls,
-//! `init`'s `mkdir`/`git` steps, `clone`/`new`'s own steps plus their
+//! `init`'s `mkdir`/`git` steps, `clone`/`new`/`create` steps plus their
 //! injected prompt/output port for stdin/stderr (R-TTY-04), and `tmux`'s
 //! git/tmux/fzf delegation steps. `main` remains the only
 //! place that reads the real process environment and writes the final
@@ -35,7 +35,7 @@ mod status;
 /// `current`-worktree marker), and the external `git`/`gh`/`tmux`/`mkdir`
 /// programs the command handlers invoke through [`crate::process::run`]
 /// (`status`'s discovery/enrichment, `init`'s `mkdir`/`git` steps, and
-/// `clone`/`new`'s own steps).
+/// `clone`/`new`/`create` steps).
 pub struct Context {
     /// Program name shown in usage, hint, and agent-guide text.
     pub program_name: String,
@@ -271,7 +271,9 @@ fn dispatch_subcommand(
         Some(("new", sub_matches)) => {
             new_outcome(catch_all(sub_matches), leading_assume_yes(matches), ctx)
         }
-        Some(("create", _)) => deferred(ctx, "create"),
+        Some(("create", sub_matches)) => {
+            create_outcome(catch_all(sub_matches), leading_assume_yes(matches), ctx)
+        }
         Some(("tmux", sub_matches)) => tmux_outcome(catch_all(sub_matches), ctx),
         Some(("version", _)) => version_outcome(ctx),
         Some(("close", _)) => deferred(ctx, "close"),
@@ -303,7 +305,11 @@ fn dispatch_worktree(root_matches: &ArgMatches, matches: &ArgMatches, ctx: &Cont
             leading_assume_yes(root_matches),
             ctx,
         ),
-        Some(("create", _)) => deferred(ctx, "create"),
+        Some(("create", sub_matches)) => create_outcome(
+            catch_all(sub_matches),
+            leading_assume_yes(root_matches),
+            ctx,
+        ),
         Some(("tmux", sub_matches)) => tmux_outcome(catch_all(sub_matches), ctx),
         Some(("version", _)) => version_outcome(ctx),
         Some(("close", _)) => deferred(ctx, "close"),
@@ -392,6 +398,26 @@ fn new_outcome(args: Vec<OsString>, leading_assume_yes: bool, ctx: &Context) -> 
         &ctx.programs.git,
         &ctx.programs.gh,
         &ctx.programs.tmux,
+        &ctx.programs.extra_env,
+        &mut prompter,
+    )
+}
+
+/// `create [-y] [--tmux|--no-tmux] [#<n>|<branch>|main]` / `worktree create
+/// [...]` (R-GRM-05 + D2/D2a + D11): delegates to
+/// [`crate::mutate::create::run`] (the `rust-cli-create` capability).
+fn create_outcome(args: Vec<OsString>, leading_assume_yes: bool, ctx: &Context) -> Outcome {
+    let mut prompter = crate::mutate::prompt::StdPrompter::new();
+    crate::mutate::create::run(
+        args,
+        leading_assume_yes,
+        ctx.color,
+        ctx.tmux_is_active,
+        &ctx.cwd,
+        &ctx.programs.git,
+        &ctx.programs.gh,
+        &ctx.programs.tmux,
+        OsStr::new("fzf"),
         &ctx.programs.extra_env,
         &mut prompter,
     )
