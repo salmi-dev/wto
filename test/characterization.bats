@@ -132,6 +132,46 @@ setup() {
 	[ ! -e custom-dir/custom-dir-main ]
 }
 
+@test "clone with an empty resolved directory fails with Directory is required. and creates nothing" {
+	# No existing shell or Rust parity test ID covers this edge case
+	# (uncharacterized before #14's clone slice): a URL whose basename
+	# resolves to nothing usable, and an empty answer at the prompt.
+	characterization_make_origin
+	mkdir -p "$BATS_TEST_TMPDIR/work"
+	cd "$BATS_TEST_TMPDIR/work"
+
+	run "$WTO" clone "$FX_ORIGIN/" <<<''
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Directory is required."* ]]
+	[ -z "$(ls -A "$BATS_TEST_TMPDIR/work")" ]
+}
+
+@test "clone -y with no directory argument still prompts and reads the answer" {
+	# No existing shared test exercises this combination: T-GRM-07d's
+	# "clone -y </dev/null" has no URL and fails earlier at the missing-URL
+	# check. clone's own directory prompt never consults ASSUME_YES
+	# (unlike the later main-worktree confirmation, which -y does skip).
+	characterization_make_origin
+	cd "$BATS_TEST_TMPDIR"
+
+	run "$WTO" clone -y "$FX_ORIGIN" <<<'custom-via-prompt'
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"Directory/basedir [origin]:"* ]]
+	[ -d custom-via-prompt/.bare ]
+	[ -d custom-via-prompt/custom-via-prompt-main ]
+}
+
+@test "clone -y <url> <dir> completes with stdin closed and no pseudo-terminal" {
+	# T-TTY-05a's clone sub-case (R-TTY-05): every value supplied plus -y
+	# needs no stdin at all, unlike the omitted-directory case above.
+	characterization_make_origin
+	cd "$BATS_TEST_TMPDIR"
+
+	run "$WTO" clone -y "$FX_ORIGIN" explicit </dev/null
+	[ -d explicit/.bare ]
+	[[ "$output" != *"Directory/basedir"* ]]
+}
+
 # --- R-DEL: external tools, pickers, tmux -----------------------------------
 
 @test "T-DEL-01a new and create handle a branch with spaces or a dollar sign literally and let git decide validity" {
@@ -965,6 +1005,11 @@ setup() {
 	[ -z "$output" ]
 	[[ "$stderr" == *"Directory/basedir [origin]:"* ]]
 	[[ "$stderr" == *"Create main worktree now? [Y/n]"* ]]
+	# The successful clone's own child diagnostics (git clone --bare's real
+	# progress text) stay visible on stderr instead of being captured and
+	# silently dropped (R-STR-01: "Child-process diagnostics SHALL pass
+	# through to stderr unchanged").
+	[[ "$stderr" == *"Cloning into bare repository"* ]]
 
 	cd "$FX_BASE"
 	run --separate-stderr "$WTO" create feature/new <<<n
