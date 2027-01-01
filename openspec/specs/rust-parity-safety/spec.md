@@ -107,7 +107,7 @@ Verification:
 - T-SAF-06a · existing · rejected `new` push leaves local branch/worktree and exits 1
 - T-SAF-06b · existing · failed `clone` fetch after bare clone keeps partial `.bare` state
 - T-SAF-06c · existing · clone partial-state and failed-step reporting parity evidence
-- T-STR-04c · planned #14 · `new -y <branch> --tmux` with tmux absent after git mutation reports missing dependency and keeps created artifacts (create extension planned later)
+- T-STR-04c · existing · "T-STR-04c (new/create) missing tmux for requested --tmux fails after git mutation and keeps created artifacts"
 
 #### Scenario: Rejected push
 - **WHEN** `git push -u origin feat/x` is rejected

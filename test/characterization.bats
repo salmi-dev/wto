@@ -982,6 +982,19 @@ setup() {
 # Standard input is piped (or closed) and no pseudo-terminal is used (owner
 # decision Option A); the pseudo-terminal-only IDs keep their #13/#14 owners.
 
+@test "T-STR-01b new -y --no-tmux writes ok result lines to stderr and stdout stays empty" {
+	characterization_make_managed
+	harness_replace_shim git "$BATS_TEST_DIRNAME/fixtures/git-stdout-to-stderr"
+	cd "$FX_BASE"
+
+	run --separate-stderr "$WTO" new -y feature/stream --no-tmux </dev/null
+
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+	[[ "$stderr" == *"ok branch pushed to origin: feature/stream"* ]]
+	[[ "$stderr" == *"ok worktree created at $FX_BASE/feature/stream"* ]]
+}
+
 @test "T-TTY-04a clone without -y: a piped n skips the main worktree and an empty answer creates it" {
 	characterization_make_origin
 	cd "$BATS_TEST_TMPDIR"

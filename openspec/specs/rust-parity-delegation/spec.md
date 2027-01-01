@@ -99,9 +99,9 @@ Status: OWNER DIRECTIVE (D2: `-y` does not implicitly create a session) with OWN
 
 Verification:
 - T-DEL-07a · existing · "T-DEL-07a D2 shell baseline: new -y and create -y without a session flag create a session and attach or switch" (shell oracle with `tmux` stub: `new -y` and `create -y` without a flag attach (documents the divergence baseline))
-- T-DEL-07b · planned #14 · Rust with a recording `tmux` stub: `new -y`, `-y new`, `create -y <target>` run no session-creating, attach, or switch `tmux` command
-- T-DEL-07c · planned #14 · Rust with a recording `tmux` stub: explicit `--tmux` creates a detached session and runs no attach or switch command, including with `-y` (`new -y <branch> --tmux`, `create -y <target> --tmux`), while `--no-tmux` creates none, with or without `-y` (contrast: `-y` alone creates none, T-DEL-07b)
-- T-DEL-07d · planned #14 · Rust under a pseudo-terminal with a recording `tmux` stub, no session flag and no `-y`: the prompt `Create … session for this worktree?` is shown with default no (empty answer, end of input, or `n` creates no session) and answering `y` creates the session and then attaches (`tmux attach-session`), or switches (`tmux switch-client`) when `TMUX` is set in the environment, as the shell does
+- T-DEL-07b · existing · "T-DEL-07b (new/create) -y and leading -y create no tmux session without explicit session flags"
+- T-DEL-07c · existing · "T-DEL-07c (new/create) explicit --tmux stays detached and --no-tmux performs no session action"
+- T-DEL-07d · existing · "T-DEL-07d (new/create, PTY) prompt default-no keeps no session; y attaches or switches depending on TMUX"
 
 #### Scenario: -y without a session flag
 - **WHEN** the user runs `wto new -y feat/x`

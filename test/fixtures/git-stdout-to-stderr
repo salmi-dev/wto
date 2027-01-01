@@ -1,0 +1,22 @@
+#!/bin/sh
+# Test-only Git forwarder: run the real isolated Git executable while treating
+# mutating worktree/push stdout as diagnostic stderr so stream-split Bats tests
+# can assert wto's own stream split without hiding stdout from read-only Git
+# queries that the command parses.
+
+: "${WTO_REAL_GIT:?WTO_REAL_GIT is not set}"
+
+redirect_stdout=false
+previous=
+for argument in "$@"; do
+	if [ "$argument" = "push" ] || { [ "$previous" = "worktree" ] && [ "$argument" = "add" ]; }; then
+		redirect_stdout=true
+	fi
+	previous=$argument
+done
+
+if [ "$redirect_stdout" = true ]; then
+	exec "$WTO_REAL_GIT" "$@" 1>&2
+fi
+
+exec "$WTO_REAL_GIT" "$@"
