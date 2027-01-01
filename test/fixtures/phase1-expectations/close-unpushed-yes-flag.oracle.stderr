@@ -1,0 +1,14 @@
+
+About to close
+  worktree     feature/u
+  branch       feature/u
+  PR           -
+  last commit  2001-01-01
+  state        clean
+  unpushed     Branch has 1 commit(s) not pushed to origin/feature/u.
+  tmux         none
+  path         <ROOT>/fx/managed/feature/u
+
+warn Branch has 1 commit(s) not pushed to origin/feature/u.
+ok worktree removed from <ROOT>/fx/managed/feature/u
+ok local branch deleted: feature/u

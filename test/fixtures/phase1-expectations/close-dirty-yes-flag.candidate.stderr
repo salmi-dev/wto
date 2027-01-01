@@ -1,0 +1,13 @@
+
+About to close
+  worktree     feature/d
+  branch       feature/d
+  PR           -
+  last commit  2001-01-01
+  state        dirty
+  unpushed     none detected
+  tmux         none
+  path         <ROOT>/fx/managed/feature/d
+
+warn worktree has uncommitted changes
+error Cannot close with -y: worktree has uncommitted changes Use -f to abandon this worktree.

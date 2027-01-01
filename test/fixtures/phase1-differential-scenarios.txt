@@ -1,0 +1,34 @@
+# Scenario table of the Phase 1 differential gate (phase1-differential-interop-gate).
+# Fields: id|base|setup|cwd|stdin|env|argv|matrix IDs|divergence|class
+# base: repository directory under the fixture directory; setup: see
+# differential_build_fixture; cwd: relative to the fixture directory; stdin: answers
+# separated by commas or -; env: one VAR=value word or -; argv: words split on
+# spaces (@ORIGIN@ is the fixture origin); class: cmp | contract-<kind> | div.
+status-json-plain|managed|managed+branch:feature/x|managed|-|-|status --format json|T-JSN-01b T-JSN-02a|-|cmp
+status-json-subdir|managed|managed+branch:feature/x|managed/feature/x|-|-|status --format json|T-LAY-01a T-JSN-03d|-|cmp
+status-json-dirty|managed|managed+dirty:feature/d|managed|-|-|status --format json|T-JSN-03b|-|cmp
+status-json-no-upstream|managed|managed+noupstream:feature/n|managed|-|-|status --format json|T-JSN-03b|-|cmp
+status-outside-base|managed|managed|.|-|-|status --format json|T-LAY-01b T-STR-02a|-|cmp
+unknown-command|managed|managed|managed|-|-|bogus|T-GRM-08a T-STR-02a|-|cmp
+help-contract|managed|plain|.|-|-|--help|T-GRM-09a|-|contract-help
+agent-contract|managed|plain|.|-|-|agent|T-GRM-09c|-|contract-agent
+version-contract|managed|plain|.|-|-|version|T-TTY-02a|-|contract-version
+new-no-tmux|managed|managed|managed|-|-|new -y --no-tmux feature/n|T-GRM-04a T-LAY-02d|-|cmp
+new-from-remote|managed|managed+remote:feature/base|managed|-|-|new -y --no-tmux feature/f --from feature/base|T-GRM-04d|-|cmp
+new-explicit-tmux|managed|managed|managed|-|-|new -y --tmux feature/t|T-DEL-07c T-LAY-07a|-|cmp
+create-branch|managed|managed+remote:feature/c|managed|-|-|create -y --no-tmux feature/c|T-GRM-05a T-DEL-04a|-|cmp
+clone-plain|dest|origin|.|-|-|clone -y @ORIGIN@ dest|T-GRM-07c T-LAY-06c|-|cmp
+init-plain|target|plain|.|-|-|init target|T-GRM-07a T-LAY-06a|-|cmp
+tmux-attach-existing|managed|managed+session:existing session=managed-main|managed|-|-|tmux main|T-DEL-06c T-DEL-08a|-|cmp
+close-clean-y|managed|managed+branch:feature/c|managed|-|-|close -y feature/c|T-SAF-01f|-|cmp
+close-clean-force|managed|managed+branch:feature/c|managed|-|-|close -f feature/c|T-SAF-01e|-|cmp
+close-clean-prompt-yes|managed|managed+branch:feature/c|managed|y|-|close feature/c|T-SAF-02b|-|cmp
+close-dirty-force|managed|managed+dirty:feature/d|managed|-|-|close -f feature/d|T-SAF-01e|-|cmp
+close-unpushed-force|managed|managed+unpushed:feature/u|managed|-|-|close -f feature/u|T-SAF-01e|-|cmp
+close-dirty-abort|managed|managed+dirty:feature/d|managed|y,n|-|close feature/d|T-SAF-02c T-SAF-02d|-|cmp
+close-dirty-confirmed|managed|managed+dirty:feature/d|managed|y,y|-|close feature/d|T-SAF-02c|-|cmp
+close-unmatched|managed|managed+branch:feature/c|managed|-|-|close no-such-branch|T-GRM-06b|-|cmp
+close-dirty-yes-flag|managed|managed+dirty:feature/d|managed|-|-|close -y feature/d|T-SAF-01a T-SAF-01b|DIV-D1|div
+close-unpushed-yes-flag|managed|managed+unpushed:feature/u|managed|-|-|close -y feature/u|T-SAF-01a T-SAF-01c|DIV-D1|div
+new-yes-implicit-session|managed|managed|managed|-|-|new -y feature/s|T-DEL-07a T-DEL-07b|DIV-D2|div
+status-json-control-name|managed|managed+control|managed|-|-|status --format json|T-JSN-04b T-JSN-04c|DIV-D8a|div

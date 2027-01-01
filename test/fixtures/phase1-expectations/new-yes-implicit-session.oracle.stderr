@@ -1,0 +1,6 @@
+Preparing worktree (new branch 'feature/s')
+To <ROOT>/fx/origin.git
+ * [new branch]      feature/s -> feature/s
+ok branch pushed to origin: feature/s
+ok worktree created at <ROOT>/fx/managed/feature/s
+info tmux session: 200| managed | feature/s
