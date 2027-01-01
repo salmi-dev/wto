@@ -8,14 +8,15 @@
 //! exit status). It is not itself side-effect-free: the command handlers it
 //! calls perform process I/O through the sole runner
 //! ([`crate::process::run`]) — `status`'s discovery and enrichment calls,
-//! `init`'s `mkdir`/`git` steps, and `clone`'s own steps plus its injected
-//! prompt/output port for stdin/stderr (R-TTY-04). `main` remains the only
+//! `init`'s `mkdir`/`git` steps, `clone`'s own steps plus its injected
+//! prompt/output port for stdin/stderr (R-TTY-04), and `tmux`'s
+//! git/tmux/fzf delegation steps. `main` remains the only
 //! place that reads the real process environment and writes the final
 //! `Outcome`'s stdout/stderr to the real streams, and the process runner
 //! remains the sole subprocess spawn point: the prompt/output port `clone`
 //! uses is stdin/stderr I/O, not a second spawn point.
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
 
 use clap::{Arg, ArgAction, ArgMatches, Command as ClapCmd};
@@ -28,12 +29,13 @@ mod status;
 /// Explicit context the dispatcher needs instead of reading the environment
 /// itself: the program name to show in usage text (the basename of
 /// `argv[0]`, falling back to `wto`), whether ANSI color is enabled
-/// (R-TTY-03), whether stdout is a terminal (R-TTY-02), the process's
-/// current working directory (R-LAY-01 discovery's starting point and
-/// `status`'s `current`-worktree marker), and the external `git`/`gh`/
-/// `tmux`/`mkdir` programs the command handlers invoke through
-/// [`crate::process::run`] (`status`'s discovery/enrichment, `init`'s
-/// `mkdir`/`git` steps, and `clone`'s own steps).
+/// (R-TTY-03), whether stdout is a terminal (R-TTY-02), whether tmux is
+/// already active (`TMUX` non-empty in `main`), the process's current
+/// working directory (R-LAY-01 discovery's starting point and `status`'s
+/// `current`-worktree marker), and the external `git`/`gh`/`tmux`/`mkdir`
+/// programs the command handlers invoke through [`crate::process::run`]
+/// (`status`'s discovery/enrichment, `init`'s `mkdir`/`git` steps, and
+/// `clone`'s own steps).
 pub struct Context {
     /// Program name shown in usage, hint, and agent-guide text.
     pub program_name: String,
@@ -43,6 +45,11 @@ pub struct Context {
     /// instead of the bare semver (R-TTY-02), and the status table instead
     /// of JSON when no `--format` is given (R-TTY-01).
     pub stdout_is_terminal: bool,
+    /// Whether tmux is already active for this process (`TMUX` is set and
+    /// non-empty), injected once by `main` and threaded into tmux command
+    /// flow so mutate modules never read process environment variables
+    /// directly.
+    pub tmux_is_active: bool,
     /// The process's current working directory, used as the starting point
     /// for base-directory discovery (R-LAY-01) and to mark the `current`
     /// worktree (R-JSN-03).
@@ -66,6 +73,7 @@ impl Context {
             program_name: program_name.to_string(),
             color,
             stdout_is_terminal,
+            tmux_is_active: false,
             cwd: PathBuf::from("/"),
             programs: crate::status::Programs::missing_for_tests(),
         }
@@ -102,9 +110,7 @@ impl Outcome {
 }
 
 /// The recognized leaf command words, shared by the top level and the
-/// `worktree` namespace (R-GRM-01). `status`, `clone`, `new`, `create`,
-/// `tmux`, `version`, and `close` are deferred; `init` and `agent` have
-/// their own argument-count checks.
+/// `worktree` namespace (R-GRM-01).
 const LEAF_COMMANDS: [&str; 9] = [
     "status", "init", "clone", "new", "create", "tmux", "version", "close", "agent",
 ];
@@ -264,7 +270,7 @@ fn dispatch_subcommand(
         }
         Some(("new", _)) => deferred(ctx, "new"),
         Some(("create", _)) => deferred(ctx, "create"),
-        Some(("tmux", _)) => deferred(ctx, "tmux"),
+        Some(("tmux", sub_matches)) => tmux_outcome(catch_all(sub_matches), ctx),
         Some(("version", _)) => version_outcome(ctx),
         Some(("close", _)) => deferred(ctx, "close"),
         Some(("agent", sub_matches)) => agent_outcome(catch_all(sub_matches), ctx),
@@ -292,7 +298,7 @@ fn dispatch_worktree(root_matches: &ArgMatches, matches: &ArgMatches, ctx: &Cont
         ),
         Some(("new", _)) => deferred(ctx, "new"),
         Some(("create", _)) => deferred(ctx, "create"),
-        Some(("tmux", _)) => deferred(ctx, "tmux"),
+        Some(("tmux", sub_matches)) => tmux_outcome(catch_all(sub_matches), ctx),
         Some(("version", _)) => version_outcome(ctx),
         Some(("close", _)) => deferred(ctx, "close"),
         Some(("agent", sub_matches)) => agent_outcome(catch_all(sub_matches), ctx),
@@ -363,6 +369,23 @@ fn clone_outcome(args: Vec<OsString>, leading_assume_yes: bool, ctx: &Context) -
     )
 }
 
+/// `tmux [main|#<n>|<branch>]` / `worktree tmux [...]`: selector and
+/// picker session behavior from `mutate::tmux`.
+fn tmux_outcome(args: Vec<OsString>, ctx: &Context) -> Outcome {
+    let mut prompter = crate::mutate::prompt::StdPrompter::new();
+    crate::mutate::tmux::run(
+        args,
+        ctx.color,
+        ctx.tmux_is_active,
+        &ctx.cwd,
+        &ctx.programs.git,
+        &ctx.programs.tmux,
+        OsStr::new("fzf"),
+        &ctx.programs.extra_env,
+        &mut prompter,
+    )
+}
+
 /// `agent` (R-GRM-07, R-GRM-09): any argument is a usage error; otherwise
 /// the agent guide is printed and the command succeeds (this command is
 /// fully implemented, never deferred).
@@ -385,9 +408,8 @@ fn version_outcome(ctx: &Context) -> Outcome {
     }
 }
 
-/// A recognized command that this slice does not implement yet (the
-/// proposal's temporary "deferred command" outcome): no process is started
-/// and nothing is mutated.
+/// A recognized command not implemented in the current mutating-parity
+/// slice: no process is started and nothing is mutated.
 fn deferred(ctx: &Context, command: &str) -> Outcome {
     Outcome::err(error_line(ctx, &format!("Not implemented yet: {command}")))
 }

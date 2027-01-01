@@ -303,12 +303,7 @@ fn dispatcher_threads_context_extra_env_to_every_mutate_init_invocation() {
 
 #[test]
 fn every_deferred_command_fails_explicitly_without_a_process() {
-    let deferred = [
-        ("new", "new"),
-        ("create", "create"),
-        ("tmux", "tmux"),
-        ("close", "close"),
-    ];
+    let deferred = [("new", "new"), ("create", "create"), ("close", "close")];
     for (word, expected) in deferred {
         let out = run(&[word, "-y", "feat/x"]);
         assert_eq!(out.exit_code, 1, "command {word}");
@@ -401,6 +396,25 @@ fn worktree_deferred_commands_report_the_bare_command_name() {
     let out = run(&["worktree", "new", "-y", "feat/x"]);
     assert_eq!(out.exit_code, 1);
     assert!(out.stderr.contains("error Not implemented yet: new"));
+}
+
+#[test]
+fn tmux_is_not_deferred_in_either_namespace() {
+    for words in [["tmux"].as_slice(), ["worktree", "tmux"].as_slice()] {
+        let out = run(words);
+        assert_eq!(out.exit_code, 1, "words {words:?}");
+        assert!(
+            out.stderr
+                .contains("Run this inside a managed worktree or a directory containing .bare."),
+            "words {words:?}: {:?}",
+            out.stderr
+        );
+        assert!(
+            !out.stderr.contains("Not implemented yet: tmux"),
+            "words {words:?}: {:?}",
+            out.stderr
+        );
+    }
 }
 
 #[test]

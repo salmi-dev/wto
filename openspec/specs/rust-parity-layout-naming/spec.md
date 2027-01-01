@@ -101,7 +101,7 @@ Status: BASELINE (tmux is retained in Phase 1).
 
 Verification:
 - T-LAY-07a · existing · "T-LAY-07a tmux session names and numbering: Main from 100, PR, branch, and detached from 200, each one above the highest in its class" (shell oracle with a `tmux` stub: session names for main, PR, branch, and detached worktrees; numbering increments)
-- T-LAY-07b · planned #14 · Rust with a `tmux` stub: the same fixtures produce the same session names and numbering
+- T-LAY-07b · existing · "T-LAY-07b tmux session names and numbering match the shell baseline on the Rust candidate" (Rust candidate with the same `tmux` stub fixture: main/PR/branch/detached naming plus classed numbering parity)
 
 #### Scenario: Shell baseline
 - **WHEN** the shell oracle starts a session for `feature/x` in `app` with existing sessions numbered 200 and 201
