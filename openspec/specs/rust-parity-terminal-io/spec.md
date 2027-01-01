@@ -83,7 +83,7 @@ Status: OWNER APPROVED (D8, approved as recommended: the stream split is part of
 
 Verification:
 - T-STR-01a · existing · "T-STR-01a status --format json leaves stderr empty on a healthy fixture"
-- T-STR-01b · planned #14 · `new -y --no-tmux` writes `ok …` lines to stderr and nothing to stdout
+- T-STR-01b · existing · "T-STR-01b new -y --no-tmux writes ok result lines to stderr and stdout stays empty"
 - T-STR-01c · existing · "failed clone reports the failed wto operation and exit code" (git stderr plus wto error both visible)
 
 #### Scenario: Result messages
@@ -126,7 +126,7 @@ Status: BASELINE + D11 clarification.
 Verification:
 - T-STR-04a · existing
 - T-STR-04b · existing
-- T-STR-04c · planned #14
+- T-STR-04c · existing · "T-STR-04c (new/create) missing tmux for requested --tmux fails after git mutation and keeps created artifacts"
 
 #### Scenario: Missing fzf
 - **WHEN** the user runs `wto close` with no selector and `fzf` is not installed
