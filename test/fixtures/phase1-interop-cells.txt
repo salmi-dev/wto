@@ -1,0 +1,8 @@
+# Interop cells of the Phase 1 gate: one line per cell, fields
+# cell|direction|base|setup|producer cwd|producer argv|consumer cwd|consumer argv
+I-a1|shell-to-candidate|managed|managed|managed|new -y --no-tmux feature/x|managed|status --format json
+I-a2|candidate-to-shell|managed|managed|managed|new -y --no-tmux feature/x|managed|status --format json
+I-b1|shell-to-candidate|dest|origin|.|clone -y @ORIGIN@ dest|dest|status --format json
+I-b2|candidate-to-shell|dest|origin|.|clone -y @ORIGIN@ dest|dest|status --format json
+I-c1|shell-to-candidate|managed|managed|managed|new -y --no-tmux feature/y|managed|close -f feature/y
+I-c2|candidate-to-shell|managed|managed|managed|new -y --no-tmux feature/y|managed|close -f feature/y

@@ -1,0 +1,7 @@
+divergence DIV-D2
+diverges stdout,stderr,tmux
+exit 0
+stdout_exact new-yes-implicit-session.candidate.stdout
+stderr_exact new-yes-implicit-session.candidate.stderr
+tmux_record new-yes-implicit-session.candidate.tmux
+path_exists feature/s

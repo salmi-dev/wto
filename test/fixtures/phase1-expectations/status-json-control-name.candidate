@@ -1,0 +1,5 @@
+divergence DIV-D8a
+diverges stdout,json
+exit 0
+stdout_exact status-json-control-name.candidate.stdout
+json decoded_control_name

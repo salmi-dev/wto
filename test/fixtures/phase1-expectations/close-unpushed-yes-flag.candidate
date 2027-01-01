@@ -1,0 +1,11 @@
+divergence DIV-D1
+diverges exit,stdout,stderr,tmux
+exclude_branch feature/u
+exclude_path feature/u
+exit 1
+stdout_empty
+stderr_exact close-unpushed-yes-flag.candidate.stderr
+tmux_record close-unpushed-yes-flag.candidate.tmux
+path_exists feature/u
+branch_exists feature/u
+unchanged all

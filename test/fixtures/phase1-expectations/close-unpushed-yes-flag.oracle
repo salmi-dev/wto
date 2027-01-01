@@ -1,0 +1,10 @@
+divergence DIV-D1
+diverges exit,stdout,stderr,tmux
+exclude_branch feature/u
+exclude_path feature/u
+exit 0
+stdout_exact close-unpushed-yes-flag.oracle.stdout
+stderr_exact close-unpushed-yes-flag.oracle.stderr
+tmux_record close-unpushed-yes-flag.oracle.tmux
+path_missing feature/u
+branch_missing feature/u

@@ -1,0 +1,13 @@
+
+About to close
+  worktree     feature/u
+  branch       feature/u
+  PR           -
+  last commit  2001-01-01
+  state        clean
+  unpushed     Branch has 1 commit(s) not pushed to origin/feature/u.
+  tmux         none
+  path         <ROOT>/fx/managed/feature/u
+
+warn Branch has 1 commit(s) not pushed to origin/feature/u.
+error Cannot close with -y: Branch has 1 commit(s) not pushed to origin/feature/u. Use -f to abandon this worktree.
