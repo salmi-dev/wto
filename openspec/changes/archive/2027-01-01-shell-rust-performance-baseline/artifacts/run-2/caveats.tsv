@@ -1,0 +1,27 @@
+scope	workload_id	binary_id	reason
+metric	version	shell	child elapsed/spawn not measured because strace is unavailable
+metric	help	shell	child elapsed/spawn not measured because strace is unavailable
+metric	status-json-1	shell	child elapsed/spawn not measured because strace is unavailable
+metric	status-json-10	shell	child elapsed/spawn not measured because strace is unavailable
+metric	status-json-50	shell	child elapsed/spawn not measured because strace is unavailable
+metric	status-table-1	shell	child elapsed/spawn not measured because strace is unavailable
+metric	status-table-10	shell	child elapsed/spawn not measured because strace is unavailable
+metric	status-table-50	shell	child elapsed/spawn not measured because strace is unavailable
+workload	picker-create	shell	deterministic picker-code-path proxy with stubbed selection; excludes interactive fzf/TUI latency
+metric	picker-create	shell	child elapsed/spawn not measured because strace is unavailable
+workload	first-tui-frame	shell	PTY workload not measured: script utility is unavailable and WTO_PTY_SCRIPT is not set
+metric	local-new	shell	child elapsed/spawn not measured because strace is unavailable
+metric	local-close	shell	child elapsed/spawn not measured because strace is unavailable
+metric	version	rust	child elapsed/spawn not measured because strace is unavailable
+metric	help	rust	child elapsed/spawn not measured because strace is unavailable
+metric	status-json-1	rust	child elapsed/spawn not measured because strace is unavailable
+metric	status-json-10	rust	child elapsed/spawn not measured because strace is unavailable
+metric	status-json-50	rust	child elapsed/spawn not measured because strace is unavailable
+metric	status-table-1	rust	child elapsed/spawn not measured because strace is unavailable
+metric	status-table-10	rust	child elapsed/spawn not measured because strace is unavailable
+metric	status-table-50	rust	child elapsed/spawn not measured because strace is unavailable
+workload	picker-create	rust	deterministic picker-code-path proxy with stubbed selection; excludes interactive fzf/TUI latency
+metric	picker-create	rust	child elapsed/spawn not measured because strace is unavailable
+workload	first-tui-frame	rust	PTY workload not measured: script utility is unavailable and WTO_PTY_SCRIPT is not set
+metric	local-new	rust	child elapsed/spawn not measured because strace is unavailable
+metric	local-close	rust	child elapsed/spawn not measured because strace is unavailable

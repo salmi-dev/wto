@@ -1,0 +1,25 @@
+binary_id	workload_id	measurement_status	reason
+shell	version	measured	-
+shell	help	measured	-
+shell	status-json-1	measured	-
+shell	status-json-10	measured	-
+shell	status-json-50	measured	-
+shell	status-table-1	measured	-
+shell	status-table-10	measured	-
+shell	status-table-50	measured	-
+shell	picker-create	measured	-
+shell	first-tui-frame	not-measured	PTY workload not measured: script utility is unavailable and WTO_PTY_SCRIPT is not set
+shell	local-new	measured	-
+shell	local-close	measured	-
+rust	version	measured	-
+rust	help	measured	-
+rust	status-json-1	measured	-
+rust	status-json-10	measured	-
+rust	status-json-50	measured	-
+rust	status-table-1	measured	-
+rust	status-table-10	measured	-
+rust	status-table-50	measured	-
+rust	picker-create	measured	-
+rust	first-tui-frame	not-measured	PTY workload not measured: script utility is unavailable and WTO_PTY_SCRIPT is not set
+rust	local-new	measured	-
+rust	local-close	measured	-

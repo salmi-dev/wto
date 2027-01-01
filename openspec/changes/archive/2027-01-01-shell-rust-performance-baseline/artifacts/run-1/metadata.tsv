@@ -1,0 +1,34 @@
+key	value
+run_id	run-1
+git_commit	5c4e6ec2cf970d047b3eb1b05ca2b3273b68e3ad
+iterations	5
+warmup	1
+has_strace	no
+pty_script	unavailable
+shell_binary_path	wto
+rust_binary_path	target/release/wto
+shell_artifact_size_bytes	47810
+rust_artifact_size_bytes	1571384
+shell_artifact_sha256	07634d7b765d912f7e65ca479cb5872ef82aa2c9a8bb585d9c304a777f71c847
+rust_artifact_sha256	60e8c7474d0caab10eca8eb34e1d888ee2ae5aedd654d920649dae01c8f0e9c8
+uname_s	Linux
+uname_r	7.3.11-200.fc44.x86_64
+uname_m	x86_64
+sh_path	/usr/bin/sh
+git_version	git version 2.56.0
+rustc_version	rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo_version	cargo 1.100.1 (3acc79c0c 2026-11-05)
+mise_version	2026.12.8 linux-x64 (2026-12-14)
+date_version	date (GNU coreutils) 9.10
+time_path	/usr/bin/time
+time_version	time (GNU Time) 1.9
+strace_version	unavailable
+parent_elapsed_mode	gnu-date-epoch-ns
+parent_elapsed_resolution_s	0.000000001
+parent_elapsed_note	derived from GNU date +%s%N around command execution; /usr/bin/time is retained for peak RSS
+fixture_identity_status-1	cc81f8d551c53890057b113a6c2e856bb16749d9f43af0d0c0a1d31057639a03
+fixture_identity_status-10	6f6190a8d140c95d68a190d2276a55047e3357edc237c10d5f968ff209df5fab
+fixture_identity_status-50	bef00900c9d5fa04e6e7b955d5db59fcea86f752dbaeb556f92d8dfc5d910dd8
+fixture_identity_picker	d2ff8073c34e912448be46bac79bb1dc9c9e2040b5b3d1350b2f235f99aed83e
+fixture_identity_local-new	c4701428d54b87752daa9942e574c0288bccdc2acf94ffa6e0738414de80516a
+fixture_identity_local-close	0dcd95f97c78ebc50437e9f48f79978970c062fb4027a01f35e5ab51b021161c
