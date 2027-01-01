@@ -1,0 +1,25 @@
+binary_id	workload_id	fixture_id	cwd_relative	argv	env_signature	iterations	warmup	needs_pty
+shell	version	none	repo-root	version	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	help	none	repo-root	--help	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	status-json-1	status-1	managed	status --format json	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	status-json-10	status-10	managed	status --format json	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	status-json-50	status-50	managed	status --format json	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	status-table-1	status-1	managed	status --format table	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	status-table-10	status-10	managed	status --format table	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	status-table-50	status-50	managed	status --format table	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	picker-create	picker	managed	--yes create --no-tmux	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	first-tui-frame	status-10	managed	status	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	yes
+shell	local-new	local-new	managed	--yes new perf-branch --no-tmux	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+shell	local-close	local-close	managed	--yes close close-me	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	version	none	repo-root	version	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	help	none	repo-root	--help	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	status-json-1	status-1	managed	status --format json	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	status-json-10	status-10	managed	status --format json	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	status-json-50	status-50	managed	status --format json	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	status-table-1	status-1	managed	status --format table	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	status-table-10	status-10	managed	status --format table	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	status-table-50	status-50	managed	status --format table	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	picker-create	picker	managed	--yes create --no-tmux	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	first-tui-frame	status-10	managed	status	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	yes
+rust	local-new	local-new	managed	--yes new perf-branch --no-tmux	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
+rust	local-close	local-close	managed	--yes close close-me	WTO_COLOR=never;GIT_TERMINAL_PROMPT=0;GIT_SSH_COMMAND=false;LC_ALL=C;PATH=<stubs+system>;WTO_STUB_DIR=<sample>	5	1	no
