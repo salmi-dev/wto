@@ -304,7 +304,6 @@ fn dispatcher_threads_context_extra_env_to_every_mutate_init_invocation() {
 #[test]
 fn every_deferred_command_fails_explicitly_without_a_process() {
     let deferred = [
-        ("clone", "clone"),
         ("new", "new"),
         ("create", "create"),
         ("tmux", "tmux"),
@@ -560,13 +559,13 @@ fn format_flag_with_no_value_is_a_missing_value_error_inside_the_worktree_namesp
 
 #[test]
 fn a_leaf_subcommand_ignores_an_unrecognized_flag_after_it() {
-    // Deferred leaf commands (unlike the now-implemented `status`) still
-    // accept arbitrary trailing arguments, including ones that look like
-    // unknown flags, because the catch-all argument (not clap's own flag
-    // validation) absorbs them.
-    let out = run(&["clone", "--bogus-flag"]);
+    // Deferred leaf commands (unlike the now-implemented `status`,
+    // `init`, and `clone`) still accept arbitrary trailing arguments,
+    // including ones that look like unknown flags, because the catch-all
+    // argument (not clap's own flag validation) absorbs them.
+    let out = run(&["new", "--bogus-flag"]);
     assert_eq!(out.exit_code, 1);
-    assert!(out.stderr.contains("error Not implemented yet: clone"));
+    assert!(out.stderr.contains("error Not implemented yet: new"));
 }
 
 #[test]

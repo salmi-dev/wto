@@ -8,7 +8,9 @@
 //! checks run before any step, and a failed step is reported with its
 //! real exit code and no rollback of a step that already completed
 //! (R-SAF-06's "no silent atomicity" principle, applied to `init`'s own
-//! step sequence).
+//! step sequence). Shared argv-building and failure-classification logic
+//! lives in [`crate::mutate::support`], which [`crate::mutate::clone`]
+//! (#14's second mutating slice) also calls.
 //!
 //! Behavior mirrors the shell oracle's `cmd_init` exactly: a missing
 //! `git` dependency check first (R-STR-04), then target-directory
@@ -22,16 +24,16 @@
 
 use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::os::unix::ffi::OsStrExt;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use crate::cli::Outcome;
-use crate::cli::style::{self, BOLD, GREEN, RED};
-use crate::process::{
-    Environment, InputStream, OutputStream, ProcessError, ProcessInvocation, WorkingDirectory,
-    run as run_process,
-};
+use crate::cli::style::{self, BOLD};
+#[cfg(test)]
+use crate::mutate::support::step_failure_message;
+use crate::mutate::support::{self, StepFailure, command_available, git_dir_arg, success_text};
+#[cfg(test)]
+use crate::process::run as run_process;
+use crate::process::{Environment, InputStream, OutputStream, ProcessInvocation, WorkingDirectory};
 
 /// `Missing dependency: git. Run 'wto version' to check dependencies.`
 /// (R-STR-04), checked before any mutation, including target-directory
@@ -64,8 +66,10 @@ pub fn run(
 
     if !target.is_dir() {
         let action = format!("create target directory '{}'", target.display());
-        if let Err(failure) = run_step(&action, mkdir_invocation(mkdir_program, &target, extra_env))
-        {
+        if let Err(failure) = support::run_step(
+            &action,
+            support::mkdir_invocation(mkdir_program, &target, extra_env),
+        ) {
             return step_err(color, failure);
         }
     }
@@ -80,12 +84,8 @@ pub fn run(
         }
     };
 
-    let repo_name = base_dir
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_default();
-    let bare = base_dir.join(".bare");
-    let main_worktree_path = base_dir.join(format!("{repo_name}-main"));
+    let bare = support::bare_path(&base_dir);
+    let main_worktree_path = support::main_worktree_path(&base_dir);
 
     if bare.exists() {
         return err(
@@ -110,7 +110,7 @@ pub fn run(
         ),
         (
             "configure origin fetch refspec".to_string(),
-            config_fetch_invocation(git_program, &bare, extra_env),
+            support::config_fetch_invocation(git_program, &bare, extra_env),
         ),
         (
             format!("create main worktree at '{}'", main_worktree_path.display()),
@@ -119,7 +119,7 @@ pub fn run(
     ];
 
     for (action, invocation) in steps {
-        if let Err(failure) = run_step(&action, invocation) {
+        if let Err(failure) = support::run_step(&action, invocation) {
             return step_err(color, failure);
         }
     }
@@ -160,142 +160,11 @@ fn resolve_target(target_arg: Option<&OsStr>) -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
-/// Reports whether `program` can be executed, mirroring the shell's
-/// `command -v` check (R-STR-04): a name containing `/` is checked
-/// directly as a path; a bare name is looked up in each `PATH` directory.
-/// Never spawns a process — this is a filesystem probe only, independent
-/// of `src/process/runner.rs`'s single spawn point.
-fn command_available(program: &OsStr) -> bool {
-    if program.as_bytes().contains(&b'/') {
-        return is_executable_file(Path::new(program));
-    }
-
-    let Some(path_var) = std::env::var_os("PATH") else {
-        return false;
-    };
-
-    std::env::split_paths(&path_var).any(|dir| is_executable_file(&dir.join(program)))
-}
-
-/// Returns whether `path` is a regular file with at least one executable
-/// permission bit set, the same acceptance `command -v`/`PATH` search
-/// uses.
-fn is_executable_file(path: &Path) -> bool {
-    fs::metadata(path)
-        .map(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
-        .unwrap_or(false)
-}
-
-/// Runs one step's invocation, mapping any failure to a [`StepFailure`]
-/// (R-STR-02): the failing step's captured stderr, exactly as the shell's
-/// inherited stream would have shown it live, plus the `Failed to <action>
-/// (exit N).` sentence that the caller wraps in a colored `error` line
-/// (R-DEL-02; see [`step_err`] for the resulting stream order).
-fn run_step(action: &str, invocation: ProcessInvocation) -> Result<(), StepFailure> {
-    run_process(&invocation)
-        .map(|_| ())
-        .map_err(|error| step_failure(action, &error))
-}
-
-/// A failed step's two reportable parts, kept separate so the caller can
-/// reproduce the shell's exact stream order: the child's own captured
-/// stderr first, unprefixed (the shell's `run_step` inherits the child's
-/// stderr directly, so it appears as-is while the command runs), then
-/// this module's own `error Failed to <action> (exit N).` line (the
-/// shell's `die()` message), never the other way around.
-struct StepFailure {
-    /// The failing step's captured stderr, already newline-terminated when
-    /// non-empty, empty when the step produced none.
-    captured_stderr: String,
-    /// The `Failed to <action> (exit N).` sentence, not yet wrapped in the
-    /// colored `error` line.
-    message: String,
-}
-
-/// Builds a [`StepFailure`] from a failed step's [`ProcessError`]: its captured stderr bytes,
-/// if any, and the `Failed to <action> ...` sentence rendered by
-/// [`step_failure_message`].
-fn step_failure(action: &str, error: &ProcessError) -> StepFailure {
-    let captured_stderr = match error.output() {
-        Some(output) => {
-            let text = String::from_utf8_lossy(&output.stderr).into_owned();
-            if text.is_empty() || text.ends_with('\n') {
-                text
-            } else {
-                format!("{text}\n")
-            }
-        }
-        None => String::new(),
-    };
-    StepFailure {
-        captured_stderr,
-        message: step_failure_message(action, error),
-    }
-}
-
-/// Renders a failed step's `Failed to <action> ...` sentence from its [`ProcessError`]
-/// (R-STR-02), never the placeholder text `(exit unknown)`: a real exit code when one was
-/// observed ([`ProcessError::exit_code`]) covers every ordinary step failure (a nonzero `git`
-/// or `mkdir` exit). A child terminated by a Unix signal instead ([`ProcessError::signal`])
-/// has no exit code at all, so the sentence uses the POSIX convention `128 + signal` — the same
-/// number a shell's own `$?` would show after the same termination — keeping the `(exit N).`
-/// shape with a deterministic, non-fabricated number rather than inventing one. Every other
-/// case (an invalid invocation, an unusable working directory, a missing executable despite
-/// this module's upfront `git` dependency check, or another failure before any child ran at
-/// all) has neither an exit code nor a signal, because no child process produced either; these
-/// are reported with the runner's own redacted failure classification
-/// (`ProcessError`'s `Display`, which the `process-error-model` contract guarantees never
-/// carries argv, environment, working-directory, or captured-output text) instead of a
-/// fabricated `(exit N).`.
-fn step_failure_message(action: &str, error: &ProcessError) -> String {
-    if let Some(code) = error.exit_code() {
-        return format!("Failed to {action} (exit {code}).");
-    }
-    if let Some(signal) = error.signal() {
-        return format!("Failed to {action} (exit {}).", 128 + signal);
-    }
-    format!("Failed to {action}: {error}.")
-}
-
 /// The `Environment::Inherit` policy shared by every invocation this
-/// module issues: the inherited process environment plus `extra_env`
-/// (empty in production; tests use it for the fake-child fixture's own
-/// control variables), mirroring the same helper `src/status` submodules
-/// each define for their own invocations.
+/// module issues: delegates to [`crate::mutate::support::inherited_env`],
+/// shared with `clone`.
 fn inherited_env(extra_env: &[(OsString, OsString)]) -> Environment {
-    Environment::Inherit {
-        set: extra_env.to_vec(),
-        unset: Vec::new(),
-    }
-}
-
-/// `mkdir -p <target>` (R-DEL-01, R-DEL-02): creates a missing target
-/// directory as a discrete argv invocation, so a failure carries a real
-/// child exit code instead of a fabricated one.
-fn mkdir_invocation(
-    mkdir_program: &OsStr,
-    target: &Path,
-    extra_env: &[(OsString, OsString)],
-) -> ProcessInvocation {
-    ProcessInvocation::new(
-        "mkdir",
-        "create-target-directory",
-        mkdir_program.to_os_string(),
-        vec![OsString::from("-p"), target.as_os_str().to_os_string()],
-        WorkingDirectory::Inherit,
-        inherited_env(extra_env),
-        InputStream::Null,
-        OutputStream::Capture,
-        OutputStream::Capture,
-    )
-}
-
-/// Builds `--git-dir=<bare>`, matching `src/status/worktree.rs`'s own
-/// `git_dir_arg` convention (one argument, not two).
-fn git_dir_arg(bare: &Path) -> OsString {
-    let mut arg = OsString::from("--git-dir=");
-    arg.push(bare.as_os_str());
-    arg
+    support::inherited_env(extra_env)
 }
 
 /// `git init --bare --initial-branch=main <bare>` (R-LAY-06), the first of
@@ -314,32 +183,6 @@ fn init_bare_invocation(
             OsString::from("--bare"),
             OsString::from("--initial-branch=main"),
             bare.as_os_str().to_os_string(),
-        ],
-        WorkingDirectory::Inherit,
-        inherited_env(extra_env),
-        InputStream::Null,
-        OutputStream::Capture,
-        OutputStream::Capture,
-    )
-}
-
-/// `git --git-dir=<bare> config remote.origin.fetch
-/// '+refs/heads/*:refs/remotes/origin/*'` (R-LAY-06), the second of the
-/// three `git` steps, in the shell's exact order (`wto:1411`).
-fn config_fetch_invocation(
-    git_program: &OsStr,
-    bare: &Path,
-    extra_env: &[(OsString, OsString)],
-) -> ProcessInvocation {
-    ProcessInvocation::new(
-        "git",
-        "config-fetch-refspec",
-        git_program.to_os_string(),
-        vec![
-            git_dir_arg(bare),
-            OsString::from("config"),
-            OsString::from("remote.origin.fetch"),
-            OsString::from("+refs/heads/*:refs/remotes/origin/*"),
         ],
         WorkingDirectory::Inherit,
         inherited_env(extra_env),
@@ -384,13 +227,7 @@ fn worktree_add_invocation(
 /// here, not shared, because that helper reads a whole `Context` this
 /// leaf module does not otherwise need).
 fn error_line(color: bool, message: &str) -> String {
-    format!("{} {message}\n", style::style(color, RED, "error"))
-}
-
-/// Renders an `ok <message>` line (the shell `success()` helper's exact
-/// shape) with only the `ok` label colored.
-fn success_text(color: bool, message: &str) -> String {
-    format!("{} {message}", style::style(color, GREEN, "ok"))
+    format!("{} {message}\n", style::style(color, style::RED, "error"))
 }
 
 /// Builds the failure `Outcome` for a failed step (R-STR-01, R-STR-02):

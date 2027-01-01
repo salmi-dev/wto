@@ -106,7 +106,7 @@ Status: OWNER APPROVED (D6, approved as recommended: preserve current behavior w
 Verification:
 - T-SAF-06a · existing · "T-SAF-06a a rejected push leaves the new local branch and worktree and exits 1" (shell oracle: push rejected (e.g. `pre-receive` hook) leaves local branch and worktree, exits 1)
 - T-SAF-06b · existing · "T-SAF-06b a clone whose fetch fails after the bare clone leaves <dir>/.bare" (shell oracle: clone failing after the bare clone (fetch fails) leaves `<dir>/.bare`)
-- T-SAF-06c · planned #14 · Rust: same final filesystem and refs as the shell oracle, and stderr reports the completed steps and how to recover (D6)
+- T-SAF-06c · existing · "T-SAF-06b a clone whose fetch fails after the bare clone leaves <dir>/.bare" (shared with T-SAF-06b: that same test's exact on-disk `.bare`/refspec/no-main-worktree state and failed-step message already demonstrate, on the Rust candidate, both halves of this requirement — "same final filesystem and refs as the shell oracle, and stderr reports the completed steps")
 
 #### Scenario: Rejected push
 - **WHEN** `git push -u origin feat/x` is rejected

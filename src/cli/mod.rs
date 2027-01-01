@@ -2,11 +2,18 @@
 //! (issue #13). Behavior is defined by the `rust-cli-dispatch` capability and
 //! the `rust-parity-*` contract it references.
 //!
-//! The dispatcher is pure: it receives the arguments and a [`Context`]
-//! (program name, color policy, whether stdout is a terminal) and returns an
-//! [`Outcome`] (stdout text, stderr text, exit status), performing no I/O
-//! itself. `main` is the only place that reads the environment and writes
-//! the outcome, so the dispatch logic stays testable without a process.
+//! `dispatch` is the command router and `Outcome` boundary: it receives the
+//! arguments and a [`Context`] (program name, color policy, whether stdout
+//! is a terminal) and returns one [`Outcome`] (stdout text, stderr text,
+//! exit status). It is not itself side-effect-free: the command handlers it
+//! calls perform process I/O through the sole runner
+//! ([`crate::process::run`]) — `status`'s discovery and enrichment calls,
+//! `init`'s `mkdir`/`git` steps, and `clone`'s own steps plus its injected
+//! prompt/output port for stdin/stderr (R-TTY-04). `main` remains the only
+//! place that reads the real process environment and writes the final
+//! `Outcome`'s stdout/stderr to the real streams, and the process runner
+//! remains the sole subprocess spawn point: the prompt/output port `clone`
+//! uses is stdin/stderr I/O, not a second spawn point.
 
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -24,7 +31,9 @@ mod status;
 /// (R-TTY-03), whether stdout is a terminal (R-TTY-02), the process's
 /// current working directory (R-LAY-01 discovery's starting point and
 /// `status`'s `current`-worktree marker), and the external `git`/`gh`/
-/// `tmux` programs `status` invokes through [`crate::process::run`].
+/// `tmux`/`mkdir` programs the command handlers invoke through
+/// [`crate::process::run`] (`status`'s discovery/enrichment, `init`'s
+/// `mkdir`/`git` steps, and `clone`'s own steps).
 pub struct Context {
     /// Program name shown in usage, hint, and agent-guide text.
     pub program_name: String,
@@ -38,9 +47,10 @@ pub struct Context {
     /// for base-directory discovery (R-LAY-01) and to mark the `current`
     /// worktree (R-JSN-03).
     pub cwd: PathBuf,
-    /// The `git`/`gh`/`tmux` programs `status` runs through the process
-    /// runner; production uses [`crate::status::Programs::system`], tests
-    /// inject the tracked fake-child fixture.
+    /// The `git`/`gh`/`tmux`/`mkdir` programs the command handlers run
+    /// through the process runner; production uses
+    /// [`crate::status::Programs::system`], tests inject the tracked
+    /// fake-child fixture.
     pub programs: crate::status::Programs,
 }
 
@@ -237,7 +247,9 @@ pub fn dispatch(args: &[OsString], ctx: &Context) -> Outcome {
 /// for a recognized word or the `worktree` namespace, and `Some((word,
 /// _))` for any other word, which clap's external-subcommand catch-all
 /// hands back verbatim (R-GRM-08). `matches` is the top-level `ArgMatches`,
-/// read only for its own `--format` when `subcommand` is `None`.
+/// read for its own `--format` when `subcommand` is `None`, and for its
+/// leading `-y`/`-f` flags ([`leading_assume_yes`]) by commands whose own
+/// grammar combines them with their own leading flags (`clone`, R-GRM-02).
 fn dispatch_subcommand(
     subcommand: Option<(&str, &ArgMatches)>,
     matches: &ArgMatches,
@@ -247,28 +259,37 @@ fn dispatch_subcommand(
         None => status::resolve_bare_format(matches, ctx),
         Some(("status", sub_matches)) => status::status_outcome(catch_all(sub_matches), ctx),
         Some(("init", sub_matches)) => init_outcome(catch_all(sub_matches), ctx),
-        Some(("clone", _)) => deferred(ctx, "clone"),
+        Some(("clone", sub_matches)) => {
+            clone_outcome(catch_all(sub_matches), leading_assume_yes(matches), ctx)
+        }
         Some(("new", _)) => deferred(ctx, "new"),
         Some(("create", _)) => deferred(ctx, "create"),
         Some(("tmux", _)) => deferred(ctx, "tmux"),
         Some(("version", _)) => version_outcome(ctx),
         Some(("close", _)) => deferred(ctx, "close"),
         Some(("agent", sub_matches)) => agent_outcome(catch_all(sub_matches), ctx),
-        Some(("worktree", sub_matches)) => dispatch_worktree(sub_matches, ctx),
+        Some(("worktree", sub_matches)) => dispatch_worktree(matches, sub_matches, ctx),
         Some((word, _)) => unknown_command(word, ctx),
     }
 }
 
 /// Dispatches a `worktree <sub>` command word, mirroring
-/// [`dispatch_subcommand`] for the namespace of R-GRM-01. `matches` is the
-/// `worktree` subcommand's own `ArgMatches`, read for its own `--format`
-/// when no further word follows (bare `wto worktree`).
-fn dispatch_worktree(matches: &ArgMatches, ctx: &Context) -> Outcome {
+/// [`dispatch_subcommand`] for the namespace of R-GRM-01. `root_matches`
+/// is the top-level `ArgMatches` (read only for its leading `-y`/`-f`
+/// flags, which apply identically whether or not a `worktree` prefix
+/// precedes the command word); `matches` is the `worktree` subcommand's
+/// own `ArgMatches`, read for its own `--format` when no further word
+/// follows (bare `wto worktree`).
+fn dispatch_worktree(root_matches: &ArgMatches, matches: &ArgMatches, ctx: &Context) -> Outcome {
     match matches.subcommand() {
         None => status::resolve_bare_format(matches, ctx),
         Some(("status", sub_matches)) => status::status_outcome(catch_all(sub_matches), ctx),
         Some(("init", sub_matches)) => init_outcome(catch_all(sub_matches), ctx),
-        Some(("clone", _)) => deferred(ctx, "clone"),
+        Some(("clone", sub_matches)) => clone_outcome(
+            catch_all(sub_matches),
+            leading_assume_yes(root_matches),
+            ctx,
+        ),
         Some(("new", _)) => deferred(ctx, "new"),
         Some(("create", _)) => deferred(ctx, "create"),
         Some(("tmux", _)) => deferred(ctx, "tmux"),
@@ -277,6 +298,14 @@ fn dispatch_worktree(matches: &ArgMatches, ctx: &Context) -> Outcome {
         Some(("agent", sub_matches)) => agent_outcome(catch_all(sub_matches), ctx),
         Some((word, _)) => unknown_worktree_command(word, ctx),
     }
+}
+
+/// Computes whether a leading `-y`/`--yes` or `-f`/`--force` before the
+/// subcommand authorizes non-interactive behavior (R-GRM-02: a leading
+/// `-f`/`--force` also implies `-y` at this position, unlike `clone`'s
+/// own trailing `-f`, which does not, R-GRM-02's second sentence).
+fn leading_assume_yes(matches: &ArgMatches) -> bool {
+    matches.get_flag("yes") || matches.get_flag("force")
 }
 
 /// Reads the opaque trailing-argument catch-all of a leaf subcommand's
@@ -307,6 +336,30 @@ fn init_outcome(args: Vec<OsString>, ctx: &Context) -> Outcome {
         &ctx.programs.git,
         &ctx.programs.mkdir,
         &ctx.programs.extra_env,
+    )
+}
+
+/// `clone [-y] <git-url> [directory]` (R-GRM-01/D5, R-GRM-02): delegates
+/// to [`crate::mutate::clone::run`] (the `rust-cli-clone` capability).
+/// `leading_assume_yes` carries the already-parsed leading `-y`/`-f`
+/// flags from whichever position preceded the command word
+/// ([`leading_assume_yes`]); `clone`'s own leading flags (parsed from
+/// `args` itself, where its own `-f` has no such effect) are combined
+/// with it inside `mutate::clone::run`. A fresh
+/// [`crate::mutate::prompt::StdPrompter`] is built per call, since a
+/// `clone` invocation needs at most one (there is only ever one `wto`
+/// command per process).
+fn clone_outcome(args: Vec<OsString>, leading_assume_yes: bool, ctx: &Context) -> Outcome {
+    let mut prompter = crate::mutate::prompt::StdPrompter::new();
+    crate::mutate::clone::run(
+        args,
+        leading_assume_yes,
+        ctx.color,
+        &ctx.programs.git,
+        &ctx.programs.gh,
+        &ctx.programs.mkdir,
+        &ctx.programs.extra_env,
+        &mut prompter,
     )
 }
 

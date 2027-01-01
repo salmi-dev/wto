@@ -64,13 +64,15 @@ pub enum OutputStream {
     Capture,
     /// Inherit the stream from the caller.
     ///
-    /// Not yet constructed by production code; exercised directly by `process::tests`.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// Used by `mutate::clone` and `mutate::main_worktree` (#14) for steps whose shell
+    /// invocation leaves this stream connected to the real terminal (no shell redirection), so a
+    /// successful child's own progress/diagnostic text stays visible instead of being captured
+    /// and silently discarded.
     Inherit,
     /// Connect the stream to `/dev/null`.
     ///
-    /// Not yet constructed by production code; exercised directly by `process::tests`.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// Used by `mutate::clone` (#14) for `remote set-head origin -a`, whose shell invocation
+    /// explicitly redirects both streams to `/dev/null` (`>/dev/null 2>&1`).
     Null,
 }
 
