@@ -208,6 +208,37 @@ setup() {
 	[ "$(git -C "$FX_BASE/br/$created_branch" branch --show-current)" = "$created_branch" ]
 }
 
+@test "T-DEL-01b new and create pass a literal dollar branch as one Git argv element" {
+	new_branch=$(characterization_branch_with_dollar record-new)
+	created_branch=$(characterization_branch_with_dollar record-create)
+	characterization_make_managed
+	characterization_origin_add_branch "$created_branch"
+	harness_replace_shim git "$BATS_TEST_DIRNAME/fixtures/recording-git-forwarder"
+	cd "$FX_BASE"
+
+	: >"$WTO_STUB_DIR/git.calls"
+	run "$WTO" new -y "$new_branch" --no-tmux </dev/null
+	[ "$status" -eq 0 ]
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		check-ref-format --branch "$new_branch"
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		"--git-dir=$FX_BARE" ls-remote --exit-code --heads origin "$new_branch"
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		--git-dir="$FX_BARE" worktree add -b "$new_branch" "$FX_BASE/br/$new_branch" origin/main
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		-C "$FX_BASE/br/$new_branch" push -u origin "$new_branch"
+
+	: >"$WTO_STUB_DIR/git.calls"
+	run "$WTO" create -y "$created_branch" --no-tmux </dev/null
+	[ "$status" -eq 0 ]
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		--git-dir="$FX_BARE" fetch origin "+refs/heads/$created_branch:refs/remotes/origin/$created_branch"
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		--git-dir="$FX_BARE" worktree add -b "$created_branch" "$FX_BASE/br/$created_branch" "origin/$created_branch"
+
+	[ ! -e "$FX_BASE/pwn" ]
+}
+
 @test "T-DEL-03b create picker runs gh pr list with --state open --limit 100 and the chooser fields" {
 	characterization_make_managed
 	: >"$WTO_STUB_DIR/gh-pr-open.tsv"
@@ -312,7 +343,7 @@ setup() {
 	[ "$(git -C "$FX_BASE/feature/new" branch --show-current)" = feature/new ]
 
 	characterization_fzf_picks feature/status
-	run "$WTO" close -y </dev/null
+	run "$WTO" close -y '' </dev/null
 	[ "$status" -eq 0 ]
 	[ ! -e "$FX_BASE/feature/status" ]
 	[ -d "$FX_BASE/feature/new" ]
@@ -383,6 +414,7 @@ setup() {
 }
 
 @test "T-DEL-07a D2 shell baseline: new -y and create -y without a session flag create a session and attach or switch" {
+	[ "$WTO" = "$(harness_repo_root)/wto" ] || skip "shell baseline intentionally diverges from Rust D2"
 	characterization_make_managed
 	characterization_origin_add_branch feature/created
 	cd "$FX_BASE"
@@ -683,6 +715,7 @@ setup() {
 # --- R-SAF: close, validation, and partial failure --------------------------
 
 @test "T-SAF-01a D1 shell baseline: close -y, -y close, and close -f abandon dirty, unpushed, and no-upstream worktrees and delete the branch" {
+	[ "$WTO" = "$(harness_repo_root)/wto" ] || skip "shell baseline intentionally diverges from Rust D1"
 	characterization_make_managed
 	cd "$FX_BASE"
 
@@ -736,8 +769,10 @@ setup() {
 	characterization_add_branch_worktree feature/session
 	characterization_tmux_session '200| managed | feature/session' "$FX_BASE/feature/session"
 	cd "$FX_BASE"
+	close_flag=-y
+	[ "$WTO" = "$(harness_repo_root)/wto" ] || close_flag=-f
 
-	run --separate-stderr "$WTO" close -y feature/clean </dev/null
+	run --separate-stderr "$WTO" close "$close_flag" feature/clean </dev/null
 	[ "$status" -eq 0 ]
 	[[ "$output" == "Deleted branch feature/clean (was "* ]]
 	[[ "$stderr" == *"About to close"* ]]
@@ -751,25 +786,25 @@ setup() {
 	characterization_summary_has "$stderr" tmux none
 	characterization_summary_has "$stderr" path "$FX_BASE/feature/clean"
 
-	run --separate-stderr "$WTO" close -y feature/dirty </dev/null
+	run --separate-stderr "$WTO" close "$close_flag" feature/dirty </dev/null
 	[[ "$output" == "Deleted branch feature/dirty (was "* ]]
 	characterization_summary_has "$stderr" state dirty
 	characterization_summary_has "$stderr" unpushed 'none detected'
 
-	run --separate-stderr "$WTO" close -y feature/ahead </dev/null
+	run --separate-stderr "$WTO" close "$close_flag" feature/ahead </dev/null
 	[[ "$output" == "Deleted branch feature/ahead (was "* ]]
 	characterization_summary_has "$stderr" state clean
 	characterization_summary_has "$stderr" unpushed 'Branch has 1 commit(s) not pushed to origin/feature/ahead.'
 
-	run --separate-stderr "$WTO" close -y feature/noup </dev/null
+	run --separate-stderr "$WTO" close "$close_flag" feature/noup </dev/null
 	characterization_summary_has "$stderr" unpushed 'Branch has no upstream configured; unpushed commits cannot be ruled out.'
 
-	run --separate-stderr "$WTO" close -y '#7' </dev/null
+	run --separate-stderr "$WTO" close "$close_flag" '#7' </dev/null
 	characterization_summary_has "$stderr" worktree pr/seven
 	characterization_summary_has "$stderr" branch managed-PR7
 	characterization_summary_has "$stderr" PR '#7'
 
-	run --separate-stderr "$WTO" close -y feature/session </dev/null
+	run --separate-stderr "$WTO" close "$close_flag" feature/session </dev/null
 	characterization_summary_has "$stderr" tmux '200| managed | feature/session'
 }
 
@@ -822,7 +857,9 @@ setup() {
 
 	git --git-dir="$FX_BARE" for-each-ref refs/heads >"$BATS_TEST_TMPDIR/heads-before"
 	characterization_fzf_picks detached-wt
-	run --separate-stderr "$WTO" close -y </dev/null
+	close_flag=-y
+	[ "$WTO" = "$(harness_repo_root)/wto" ] || close_flag=-f
+	run --separate-stderr "$WTO" close "$close_flag" </dev/null
 	[ "$status" -eq 0 ]
 	[ -z "$output" ]
 	characterization_summary_has "$stderr" branch detached
@@ -952,6 +989,7 @@ setup() {
 }
 
 @test "T-JSN-04c D8a shell baseline: control characters are emitted raw, an embedded newline is lost, and NUL cannot occur" {
+	[ "$WTO" = "$(harness_repo_root)/wto" ] || skip "shell baseline intentionally diverges from Rust D8a"
 	characterization_make_managed
 	characterization_origin_add_branch feature/ctl
 	characterization_origin_add_branch feature/nl

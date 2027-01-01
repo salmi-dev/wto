@@ -109,8 +109,8 @@ tmux child invocations SHALL mirror shell redirections:
 - **THEN** stdout is captured and stderr is suppressed
 
 ### Requirement: this slice does not wire new/create/close session behaviors
-This capability slice SHALL NOT implement `new`/`create` session-flag/prompt wiring (D2/D2a) and SHALL NOT implement `close` tmux kill ordering/revalidation (D7/R-SAF-04); those behaviors remain in their later command slices. Mixed shell characterization that includes deferred `create --tmux` behavior is not a Rust-completion gate for this standalone tmux slice.
+This historical requirement records that the standalone tmux slice did not implement `new`/`create` session-flag or prompt wiring, nor `close` kill ordering/revalidation. It SHALL NOT require those later command-specific behaviors to remain unimplemented after their own capability slices land; current behavior is owned by those command capabilities.
 
 #### Scenario: new/create/close remain out of scope here
-- **WHEN** this tmux slice is complete
-- **THEN** only standalone `tmux` command behavior is newly implemented; `new`/`create`/`close` session-specific behavior is unchanged by this slice
+- **WHEN** a later command capability implements its own session-specific behavior
+- **THEN** the standalone tmux capability continues to supply shared session primitives but no longer claims that command behavior is unchanged or deferred

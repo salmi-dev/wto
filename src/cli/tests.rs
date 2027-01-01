@@ -302,11 +302,11 @@ fn dispatcher_threads_context_extra_env_to_every_mutate_init_invocation() {
 // --- Deferred commands (temporary outcome of this slice) -------------------
 
 #[test]
-fn close_is_still_deferred() {
+fn close_is_no_longer_deferred_and_runs_its_mutating_entrypoint() {
     let out = run(&["close", "-y", "feat/x"]);
     assert_eq!(out.exit_code, 1);
     assert!(out.stdout.is_empty());
-    assert!(out.stderr.contains("error Not implemented yet: close"));
+    assert!(!out.stderr.contains("Not implemented yet"));
 }
 
 #[test]
@@ -419,10 +419,11 @@ fn status_table_discovery_failure_reports_the_documented_message_with_no_table()
 }
 
 #[test]
-fn worktree_close_is_still_deferred_and_reports_the_bare_command_name() {
+fn worktree_close_runs_the_same_mutating_entrypoint() {
     let out = run(&["worktree", "close", "-y", "feat/x"]);
     assert_eq!(out.exit_code, 1);
-    assert!(out.stderr.contains("error Not implemented yet: close"));
+    assert!(out.stdout.is_empty());
+    assert!(!out.stderr.contains("Not implemented yet"));
 }
 
 #[test]
@@ -599,13 +600,10 @@ fn format_flag_with_no_value_is_a_missing_value_error_inside_the_worktree_namesp
 }
 
 #[test]
-fn the_deferred_close_subcommand_ignores_an_unrecognized_flag_after_it() {
-    // The remaining deferred leaf command (`close`) still accepts
-    // arbitrary trailing arguments, including unknown flags, because the
-    // catch-all argument (not clap's own flag validation) absorbs them.
+fn close_catch_all_reaches_the_mutating_entrypoint_for_an_unrecognized_flag() {
     let out = run(&["close", "--bogus-flag"]);
     assert_eq!(out.exit_code, 1);
-    assert!(out.stderr.contains("error Not implemented yet: close"));
+    assert!(!out.stderr.contains("Not implemented yet"));
 }
 
 #[test]

@@ -67,11 +67,21 @@ case ${1:-} in
 			[ "$previous" != -F ] || format=$arg
 			previous=$arg
 		done
-		if [ -f "$sessions" ]; then
+		list_count_file=$stub_dir/tmux-list-sessions.count
+		list_count=0
+		[ ! -f "$list_count_file" ] || list_count=$(cat "$list_count_file")
+		list_count=$((list_count + 1))
+		printf '%s\n' "$list_count" >"$list_count_file"
+		response_sessions=$sessions
+		alternate_sessions=$stub_dir/tmux-sessions-on-second-list.tsv
+		if [ "$list_count" -ge 2 ] && [ -f "$alternate_sessions" ]; then
+			response_sessions=$alternate_sessions
+		fi
+		if [ -f "$response_sessions" ]; then
 			if [ "$format" = '#S' ]; then
-				awk -F '\t' '{ print $1 }' "$sessions"
+				awk -F '\t' '{ print $1 }' "$response_sessions"
 			else
-				cat "$sessions"
+				cat "$response_sessions"
 			fi
 		fi
 		;;
@@ -95,6 +105,9 @@ case ${1:-} in
 			else
 				echo missing >>"$stub_dir/tmux-kill-watch.out"
 			fi
+		fi
+		if [ -f "$stub_dir/tmux-kill-exit" ]; then
+			exit "$(cat "$stub_dir/tmux-kill-exit")"
 		fi
 		;;
 	new-session | switch-client | attach-session)

@@ -1,0 +1,29 @@
+#!/bin/sh
+# Test-only Git forwarder that fails one close mutation step while delegating
+# every other command to the isolated real Git.
+
+: "${WTO_REAL_GIT:?WTO_REAL_GIT is not set}"
+
+is_worktree_remove=false
+is_branch_delete=false
+previous=
+for argument in "$@"; do
+	if [ "$previous" = worktree ] && [ "$argument" = remove ]; then
+		is_worktree_remove=true
+	fi
+	if [ "$previous" = branch ] && [ "$argument" = -D ]; then
+		is_branch_delete=true
+	fi
+	previous=$argument
+done
+
+if [ "${GIT_FAIL_CLOSE_STEP:-}" = remove ] && [ "$is_worktree_remove" = true ]; then
+	printf 'synthetic worktree remove failure\n' >&2
+	exit 41
+fi
+if [ "${GIT_FAIL_CLOSE_STEP:-}" = branch ] && [ "$is_branch_delete" = true ]; then
+	printf 'synthetic branch delete failure\n' >&2
+	exit 42
+fi
+
+exec "$WTO_REAL_GIT" "$@"

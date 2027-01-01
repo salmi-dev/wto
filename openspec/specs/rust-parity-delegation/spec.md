@@ -13,7 +13,7 @@ Status: BASELINE behavior (shell uses quoted arguments); the argv-only runner is
 
 Verification:
 - T-DEL-01a · existing · "T-DEL-01a new and create handle a branch with spaces or a dollar sign literally and let git decide validity" (shell oracle: `create`/`new` with a branch containing spaces/`$` is handled literally (git decides validity))
-- T-DEL-01b · planned #14 · Rust: same fixtures, a recording `git` stub shows each value as one argv element
+- T-DEL-01b · existing · "T-DEL-01b new and create pass a literal dollar branch as one Git argv element"
 - NG-03 · non-goal · replacing `git`/`gh` with Rust libraries (Phase 3)
 
 #### Scenario: Literal metacharacters
@@ -28,7 +28,7 @@ Status: BASELINE.
 Verification:
 - T-DEL-02a · existing · "failed clone reports the failed wto operation and exit code"
 - T-DEL-02b · existing · "missing remote branch reports the branch that failed to fetch"
-- T-DEL-02c · planned #14 · recording `git` stub asserts the argv of each mutating step for `new`, `create`, `close`
+- T-DEL-02c · existing · "T-DEL-02c recording Git argv covers mutating steps for new create and close"
 - T-DEL-02d · existing · "new --from reports an unreachable origin as a verification failure, not a missing branch" (ls-remote exit 2 vs other)
 
 #### Scenario: git failure is surfaced

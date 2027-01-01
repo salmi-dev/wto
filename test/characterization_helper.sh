@@ -183,6 +183,14 @@ characterization_tmux_subcommands() {
 	awk '$0 == "call" { want = 1; next } want && /^arg=/ { print substr($0, 5); want = 0 }' "$WTO_STUB_DIR/tmux.calls"
 }
 
+# Succeed when no recorded tmux call is `kill-session`.
+characterization_assert_no_kill_session() {
+	if [ -f "$WTO_STUB_DIR/tmux.calls" ] && grep -Fxq arg=kill-session "$WTO_STUB_DIR/tmux.calls"; then
+		echo 'characterization: unexpected tmux kill-session call' >&2
+		return 1
+	fi
+}
+
 # Print the value after `--repo` of the first recorded gh call, or `none`.
 characterization_gh_repo_argument() {
 	[ -f "$WTO_STUB_DIR/gh.calls" ] || {

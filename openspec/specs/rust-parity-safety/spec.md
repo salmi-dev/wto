@@ -13,12 +13,12 @@ Status: OWNER APPROVED (D1, about `-y` only; the separate OWNER CLARIFICATION D1
 
 Verification:
 - T-SAF-01a · existing · "T-SAF-01a D1 shell baseline: close -y, -y close, and close -f abandon dirty, unpushed, and no-upstream worktrees and delete the branch" (shell oracle characterization: `close -y` on dirty and unpushed fixtures removes the worktree (documents the divergence baseline))
-- T-SAF-01b · planned #14 · Rust: `close -y` on a dirty worktree exits non-zero; worktree, branch, and session are untouched
-- T-SAF-01c · planned #14 · Rust: `close -y` on unpushed commits exits non-zero; nothing is mutated
-- T-SAF-01d · planned #14 · Rust: `close -y` on a branch with no upstream exits non-zero; nothing is mutated
-- T-SAF-01e · planned #14 · Rust: `close -f` and `-y -f` on dirty and unpushed fixtures remove the worktree and delete the local branch
-- T-SAF-01f · planned #14 · Rust: `close -y` on a clean pushed worktree succeeds
-- T-SAF-01g · planned #14 · Rust: `-y close <selector>` (flag before subcommand) behaves identically to `close -y <selector>`
+- T-SAF-01b · existing · "T-SAF-01b close -y refuses a dirty worktree with no mutation"
+- T-SAF-01c · existing · "T-SAF-01c close -y refuses unpushed commits with no mutation"
+- T-SAF-01d · existing · "T-SAF-01d close -y refuses a branch with no upstream with no mutation"
+- T-SAF-01e · existing · "T-SAF-01e close -f removes dirty and unpushed worktrees and deletes branches"
+- T-SAF-01f · existing · "T-SAF-01f close -y removes a clean fully pushed worktree"
+- T-SAF-01g · existing · "T-SAF-01g leading -y close has the same safe refusal as close -y"
 
 #### Scenario: Dirty worktree with -y only
 - **GIVEN** a worktree with uncommitted changes
@@ -39,8 +39,8 @@ Status: BASELINE for the summary, the `Close this worktree?` prompt, and the she
 Verification:
 - T-SAF-02a · existing · "T-SAF-02a close prints the About to close summary fields on stderr for clean, dirty, unpushed, no-upstream, PR, and session worktrees" (shell oracle: summary fields on stderr for clean, dirty, and unpushed fixtures)
 - T-SAF-02b · existing · "T-SAF-02b a piped n at either close prompt aborts with Close aborted. and exit 1, removing nothing" (shell oracle: piped `n` at either prompt aborts with `Close aborted.` and exit 1, nothing removed)
-- T-SAF-02c · planned #14 · Rust: summary fields and the `Close this worktree?` prompt match the shell transcript, and a negative answer aborts with no mutation
-- T-SAF-02d · planned #14 · Rust under a pseudo-terminal on dirty, unpushed, and no-upstream fixtures, no `-y` and no `-f`: after `Close this worktree?` is answered `y`, the prompt `Abandon this worktree anyway?` is shown with default no; `y` and `yes` proceed with the close, while `n`, `no`, an empty answer, and end of input abort with `Close aborted.`, exit 1, and no mutation; with `-y` alone the close fails safely without a prompt or mutation (T-SAF-01b–01d), and with `-f` it proceeds as forced (T-SAF-01e)
+- T-SAF-02c · existing · "T-SAF-02c close summary and first prompt match the shell transcript"
+- T-SAF-02d · existing · "T-SAF-02d close PTY retains the risky abandon prompt and EOF/default semantics"
 
 #### Scenario: Abort at confirmation
 - **WHEN** the user answers `n` at `Close this worktree?`
@@ -62,7 +62,7 @@ Close-risk evaluation (dirty, unpushed, no upstream, session lookup) SHALL be co
 Status: BASELINE (PLAN §10 destructive pre-flight rule).
 
 Verification:
-- T-SAF-03a · planned #14 · a change made to the worktree between the summary and the confirmation (using a hook or controlled stdin timing) is respected by the removal decision
+- T-SAF-03a · existing · "T-SAF-03a close honors risk that appears after the first prompt"
 
 #### Scenario: State changes during prompt
 - **WHEN** a file is modified after the summary but before the answer
@@ -76,7 +76,7 @@ Status: OWNER APPROVED (D7, approved as recommended: preserve the shell order �
 Verification:
 - T-SAF-04a · existing · "T-SAF-04a close removes the worktree and then runs branch -D, and a detached worktree deletes no branch" (shell oracle: removal then `branch -D`, detached worktree keeps no branch deletion)
 - T-SAF-04b · existing · "T-SAF-04b close kills the tmux session of the worktree before the worktree is removed" (shell oracle: tmux stub records the kill-session call before worktree removal)
-- T-SAF-04c · planned #14 · Rust tmux-kill ordering (before removal) and identity revalidation before the kill (D7)
+- T-SAF-04c · existing · "T-SAF-04c close revalidates tmux path identity immediately before kill"
 
 #### Scenario: Branch deletion
 - **WHEN** `wto close -f feature/x` succeeds

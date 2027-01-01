@@ -109,8 +109,8 @@ Without `-y` and without session flags, `new` SHALL prompt `Create tmux session 
 - **THEN** command completes without prompt reads
 
 ### Requirement: this slice leaves create and close deferred
-This `new` capability slice SHALL not implement `create` or `close`; deferred behavior for those commands remains defined by `rust-cli-dispatch`.
+This historical `new` capability requirement describes the scope of the `rust-cli-new` slice when it was applied: that slice did not implement `create` or `close`. It SHALL NOT require those commands to remain deferred after their own later capability slices implement them; current deferred status is owned by `rust-cli-dispatch`.
 
 #### Scenario: unchanged deferred peers
-- **WHEN** this slice is complete
-- **THEN** `create` and `close` still report `Not implemented yet` in dispatch
+- **WHEN** a later approved capability implements `create` or `close`
+- **THEN** the `rust-cli-new` capability no longer claims that peer remains deferred, and `rust-cli-dispatch` owns its current state
