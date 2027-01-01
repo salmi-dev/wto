@@ -1,7 +1,7 @@
 //! Mutating command implementations (issue #14): filesystem/git side
 //! effects for commands that create or change managed-repository state, as
 //! opposed to [`crate::status`]'s read-only reporting. This tree holds
-//! [`init`] and [`clone`]; later #14 slices (`new`, `create`, `tmux`,
+//! [`init`], [`clone`], and [`tmux`]; later #14 slices (`new`, `create`,
 //! `close`) are expected to add sibling modules here, each owning its own
 //! command's side effects, without redesigning this tree's shape.
 //! [`support`] holds argv-building and failure-classification logic shared
@@ -9,10 +9,11 @@
 //! maintained copies of it; `main_worktree` holds the default-branch-
 //! detection and main-worktree-creation step `clone` uses, which the later
 //! `new`/`create` slices are expected to reuse rather than duplicate;
-//! [`prompt`] holds the interactive prompt/output port `clone` introduces
-//! for its own directory prompt and main-worktree confirmation, which the
-//! later `new`/`create`/`close` slices are expected to reuse for their own
-//! session and risk confirmations.
+//! [`prompt`] holds the interactive prompt/output port introduced for mutating
+//! commands that read stdin/write stderr; `session` holds reusable tmux
+//! session primitives (`list-sessions`, path identity, naming/numbering,
+//! detached creation, attach/switch) used first by `tmux` and intended for
+//! later `new`/`create`/`close` reuse.
 //!
 //! Every external process this tree starts runs through
 //! [`crate::process::run`] (the single spawn point); no module under
@@ -22,4 +23,6 @@ pub mod clone;
 pub mod init;
 mod main_worktree;
 pub mod prompt;
+mod session;
 mod support;
+pub mod tmux;
