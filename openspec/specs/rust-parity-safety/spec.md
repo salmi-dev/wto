@@ -99,14 +99,15 @@ Verification:
 - **THEN** the command fails with `Remote branch already exists: feat/x` and creates nothing
 
 ### Requirement: R-SAF-06 Partial failure reporting
-`new` SHALL push with `git push -u origin <branch>` after creating the branch and worktree; if the push fails, the local branch and worktree SHALL remain (no rollback), and the command SHALL exit 1 reporting the failed step (`Failed to push new branch '<b>' to origin (exit N).`). An interrupted or failed `clone` SHALL leave the partially created directory and report the failed step. The Rust CLI SHALL NOT add silent rollback, and SHALL report which steps completed and how to recover (D6).
+`new` push failure after branch/worktree creation SHALL keep local artifacts and report the failed step. An interrupted or failed `clone` SHALL keep partial state and report the failed step. For `new`/`create`, if a requested session step fails because `tmux` is missing after successful git mutation, report missing dependency at that step and keep created git artifacts (D11 + D6).
 
-Status: OWNER APPROVED (D6, approved as recommended: preserve current behavior with no silent atomicity; report completed steps and how to recover).
+Status: OWNER APPROVED (D6, approved as recommended: preserve current behavior with no silent atomicity; report completed steps and how to recover), with OWNER CLARIFICATION (D11 for optional tmux failure timing in `new`/`create`).
 
 Verification:
-- T-SAF-06a · existing · "T-SAF-06a a rejected push leaves the new local branch and worktree and exits 1" (shell oracle: push rejected (e.g. `pre-receive` hook) leaves local branch and worktree, exits 1)
-- T-SAF-06b · existing · "T-SAF-06b a clone whose fetch fails after the bare clone leaves <dir>/.bare" (shell oracle: clone failing after the bare clone (fetch fails) leaves `<dir>/.bare`)
-- T-SAF-06c · existing · "T-SAF-06b a clone whose fetch fails after the bare clone leaves <dir>/.bare" (shared with T-SAF-06b: that same test's exact on-disk `.bare`/refspec/no-main-worktree state and failed-step message already demonstrate, on the Rust candidate, both halves of this requirement — "same final filesystem and refs as the shell oracle, and stderr reports the completed steps")
+- T-SAF-06a · existing · rejected `new` push leaves local branch/worktree and exits 1
+- T-SAF-06b · existing · failed `clone` fetch after bare clone keeps partial `.bare` state
+- T-SAF-06c · existing · clone partial-state and failed-step reporting parity evidence
+- T-STR-04c · planned #14 · `new -y <branch> --tmux` with tmux absent after git mutation reports missing dependency and keeps created artifacts (create extension planned later)
 
 #### Scenario: Rejected push
 - **WHEN** `git push -u origin feat/x` is rejected

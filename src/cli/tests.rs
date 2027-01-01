@@ -302,8 +302,8 @@ fn dispatcher_threads_context_extra_env_to_every_mutate_init_invocation() {
 // --- Deferred commands (temporary outcome of this slice) -------------------
 
 #[test]
-fn every_deferred_command_fails_explicitly_without_a_process() {
-    let deferred = [("new", "new"), ("create", "create"), ("close", "close")];
+fn create_and_close_are_still_deferred() {
+    let deferred = [("create", "create"), ("close", "close")];
     for (word, expected) in deferred {
         let out = run(&[word, "-y", "feat/x"]);
         assert_eq!(out.exit_code, 1, "command {word}");
@@ -314,6 +314,24 @@ fn every_deferred_command_fails_explicitly_without_a_process() {
             "command {word}: {:?}",
             out.stderr
         );
+    }
+}
+
+#[test]
+fn new_is_no_longer_deferred_and_runs_its_mutating_entrypoint() {
+    // `Context::for_tests` injects a guaranteed-absent `git`, so `new`
+    // reaches its own missing-dependency path. Like `clone`, `new` writes
+    // command-owned stderr through its prompter, so the returned `Outcome`
+    // keeps stderr empty. A deferred command would instead return a non-empty
+    // `Not implemented yet` message in `Outcome.stderr`.
+    for words in [
+        ["new", "-y", "feat/x", "--no-tmux"].as_slice(),
+        ["worktree", "new", "-y", "feat/x", "--no-tmux"].as_slice(),
+    ] {
+        let out = run(words);
+        assert_eq!(out.exit_code, 1, "words {words:?}");
+        assert!(out.stdout.is_empty(), "words {words:?}");
+        assert!(out.stderr.is_empty(), "words {words:?}: {:?}", out.stderr);
     }
 }
 
@@ -393,9 +411,16 @@ fn status_table_discovery_failure_reports_the_documented_message_with_no_table()
 
 #[test]
 fn worktree_deferred_commands_report_the_bare_command_name() {
-    let out = run(&["worktree", "new", "-y", "feat/x"]);
-    assert_eq!(out.exit_code, 1);
-    assert!(out.stderr.contains("error Not implemented yet: new"));
+    for (subcommand, expected) in [("create", "create"), ("close", "close")] {
+        let out = run(&["worktree", subcommand, "-y", "feat/x"]);
+        assert_eq!(out.exit_code, 1, "worktree {subcommand}");
+        assert!(
+            out.stderr
+                .contains(&format!("error Not implemented yet: {expected}")),
+            "stderr: {:?}",
+            out.stderr
+        );
+    }
 }
 
 #[test]
@@ -572,14 +597,14 @@ fn format_flag_with_no_value_is_a_missing_value_error_inside_the_worktree_namesp
 }
 
 #[test]
-fn a_leaf_subcommand_ignores_an_unrecognized_flag_after_it() {
+fn a_deferred_leaf_subcommand_ignores_an_unrecognized_flag_after_it() {
     // Deferred leaf commands (unlike the now-implemented `status`,
-    // `init`, and `clone`) still accept arbitrary trailing arguments,
-    // including ones that look like unknown flags, because the catch-all
-    // argument (not clap's own flag validation) absorbs them.
-    let out = run(&["new", "--bogus-flag"]);
+    // `init`, `clone`, and `new`) still accept arbitrary trailing
+    // arguments, including ones that look like unknown flags, because the
+    // catch-all argument (not clap's own flag validation) absorbs them.
+    let out = run(&["create", "--bogus-flag"]);
     assert_eq!(out.exit_code, 1);
-    assert!(out.stderr.contains("error Not implemented yet: new"));
+    assert!(out.stderr.contains("error Not implemented yet: create"));
 }
 
 #[test]

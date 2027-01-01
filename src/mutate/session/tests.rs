@@ -213,6 +213,7 @@ fn resolve_or_create_for_path_reuses_an_existing_session_by_path() {
         resolved,
         ResolvedSession {
             name: "existing".to_string(),
+            associated_by_path: true,
         }
     );
     assert_eq!(fixture.calls().len(), 1);
@@ -256,6 +257,7 @@ fn resolve_or_create_for_path_creates_with_label_and_next_number() {
                 "202| {} | feature/login",
                 base_dir.file_name().unwrap().to_string_lossy()
             ),
+            associated_by_path: false,
         }
     );
 
@@ -272,6 +274,53 @@ fn resolve_or_create_for_path_creates_with_label_and_next_number() {
             .windows(2)
             .any(|w| w[0] == "-c" && w[1] == path.display().to_string())
     );
+
+    fs::remove_dir_all(&base_dir).ok();
+}
+
+#[test]
+fn resolve_or_create_for_path_name_collision_is_not_marked_as_associated_by_path() {
+    let fixture = RecordFixture::new("name-collision");
+    let base_dir = unique_temp_dir("name-collision-base");
+    let path = base_dir.join("feature/login");
+    fs::create_dir_all(&path).expect("must create worktree path");
+
+    fixture.set_response(1, "other\t/tmp/somewhere-else\n", 0); // list-sessions with paths
+    fixture.set_response(
+        2,
+        &format!(
+            "worktree {}\nbranch refs/heads/feature/login\n",
+            path.display()
+        ),
+        0,
+    );
+    fixture.set_response(3, "", 0); // list #S
+    fixture.set_response(4, "", 0); // has-session => name already exists
+
+    let resolved = resolve_or_create_for_path(
+        &base_dir,
+        &path,
+        &fixture_fake_child(),
+        &fixture_fake_child(),
+        &fixture.env(),
+    )
+    .expect("must resolve session despite name collision");
+
+    assert_eq!(
+        resolved,
+        ResolvedSession {
+            name: format!(
+                "200| {} | feature/login",
+                base_dir.file_name().unwrap().to_string_lossy()
+            ),
+            associated_by_path: false,
+        }
+    );
+
+    let calls = fixture.calls();
+    assert_eq!(calls.len(), 4);
+    assert_eq!(calls[3][0], "has-session");
+    assert!(calls.iter().all(|call| call[0] != "new-session"));
 
     fs::remove_dir_all(&base_dir).ok();
 }
