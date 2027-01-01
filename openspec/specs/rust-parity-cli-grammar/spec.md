@@ -67,7 +67,7 @@ Verification:
 - T-GRM-04d · existing · "worktree new accepts --from"
 - T-GRM-04e · existing · "new --from rejects a missing, empty, or invalid value without creating anything"
 - T-GRM-04f · existing · "new still rejects unknown trailing options"
-- T-GRM-04g · planned #14 · omitted branch prompts on stderr and reads stdin
+- T-GRM-04g · existing · "T-GRM-04g omitted new branch prompts on stderr and reads stdin on the Rust candidate"
 
 #### Scenario: Unknown trailing option
 - **WHEN** the user runs `wto new feat/x --bogus`

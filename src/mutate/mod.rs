@@ -1,7 +1,7 @@
 //! Mutating command implementations (issue #14): filesystem/git side
 //! effects for commands that create or change managed-repository state, as
 //! opposed to [`crate::status`]'s read-only reporting. This tree holds
-//! [`init`], [`clone`], and [`tmux`]; later #14 slices (`new`, `create`,
+//! [`init`], [`clone`], [`new`], and [`tmux`]; later #14 slices (`create`,
 //! `close`) are expected to add sibling modules here, each owning its own
 //! command's side effects, without redesigning this tree's shape.
 //! [`support`] holds argv-building and failure-classification logic shared
@@ -22,6 +22,7 @@
 pub mod clone;
 pub mod init;
 mod main_worktree;
+pub mod new;
 pub mod prompt;
 mod session;
 mod support;

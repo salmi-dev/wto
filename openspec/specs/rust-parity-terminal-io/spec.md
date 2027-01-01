@@ -119,13 +119,14 @@ Verification:
 - **THEN** the first stderr line that reports the failure starts with `error `
 
 ### Requirement: R-STR-04 Missing dependency
-A command that needs an absent external tool SHALL fail before any mutation with `Missing dependency: <tool>. Run 'wto version' to check dependencies.` and exit 1. `git` is needed by `init`, `clone`, `new`, `create`, `close`; `gh` additionally by `create`; `fzf` by any picker; `tmux` by session commands only.
+A command with a missing required tool SHALL fail with `Missing dependency: <tool>. Run 'wto version' to check dependencies.` and exit 1. Required-by-path tools fail before mutation (`git`, `gh`, `fzf`). Optional `tmux` in `new`/`create` is checked at the requested session step (D11); if reached after successful git mutation, failure happens there and created git state remains (R-SAF-06).
 
-Status: BASELINE.
+Status: BASELINE + D11 clarification.
 
 Verification:
-- T-STR-04a · existing · "T-STR-04a a missing gh (create), fzf (picker), or git (init) reports the dependency, exits 1, and changes nothing" (run with a PATH lacking `gh` (create), `fzf` (picker), `git` (init) and assert message, exit 1, and no mutation)
-- T-STR-04b · existing · "T-STR-04b status succeeds with gh absent from PATH, with no PR data"
+- T-STR-04a · existing
+- T-STR-04b · existing
+- T-STR-04c · planned #14
 
 #### Scenario: Missing fzf
 - **WHEN** the user runs `wto close` with no selector and `fzf` is not installed

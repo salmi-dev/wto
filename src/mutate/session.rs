@@ -33,6 +33,9 @@ pub(super) struct TmuxSession {
 #[cfg_attr(test, derive(Debug, Clone, PartialEq, Eq))]
 pub(super) struct ResolvedSession {
     pub(super) name: String,
+    /// Whether this resolved name came from a pre-existing tmux session whose
+    /// `session_path` already matched the requested worktree path.
+    pub(super) associated_by_path: bool,
 }
 
 #[cfg_attr(test, derive(Debug))]
@@ -174,7 +177,10 @@ pub(super) fn resolve_or_create_for_path(
     }
 
     if let Some(name) = session_for_path(tmux_program, path, extra_env) {
-        return Ok(ResolvedSession { name });
+        return Ok(ResolvedSession {
+            name,
+            associated_by_path: true,
+        });
     }
 
     let worktrees = list_worktrees(git_program, base_dir, extra_env);
@@ -192,7 +198,10 @@ pub(super) fn resolve_or_create_for_path(
         .map_err(SessionError::Step)?;
     }
 
-    Ok(ResolvedSession { name: session })
+    Ok(ResolvedSession {
+        name: session,
+        associated_by_path: false,
+    })
 }
 
 /// Attaches to or switches to `session`, depending on whether tmux is active.
