@@ -1,0 +1,15 @@
+#!/bin/sh
+# Test-only Git recorder: append one complete argv record, then delegate to the
+# isolated real Git executable.
+
+: "${WTO_REAL_GIT:?WTO_REAL_GIT is not set}"
+: "${WTO_STUB_DIR:?WTO_STUB_DIR is not set}"
+
+{
+	printf 'call\n'
+	for argument in "$@"; do
+		printf 'arg=%s\n' "$argument"
+	done
+} >>"$WTO_STUB_DIR/git.calls"
+
+exec "$WTO_REAL_GIT" "$@"

@@ -1,0 +1,27 @@
+#!/bin/sh
+# Test-only Git forwarder for T-SAF-03a. It forwards every call to the
+# isolated real Git and injects one dirty file immediately before the second
+# `status --porcelain` call, so close must discover risk after confirmation.
+
+: "${WTO_REAL_GIT:?WTO_REAL_GIT is not set}"
+: "${WTO_STUB_DIR:?WTO_STUB_DIR is not set}"
+
+is_status=false
+is_porcelain=false
+for argument in "$@"; do
+	[ "$argument" != status ] || is_status=true
+	[ "$argument" != --porcelain ] || is_porcelain=true
+done
+
+if [ "$is_status" = true ] && [ "$is_porcelain" = true ]; then
+	count_file=$WTO_STUB_DIR/close-status-count
+	count=0
+	[ ! -f "$count_file" ] || count=$(cat "$count_file")
+	count=$((count + 1))
+	printf '%s\n' "$count" >"$count_file"
+	if [ "$count" -eq 2 ] && [ -n "${CLOSE_RISK_TARGET:-}" ]; then
+		printf 'dirty after prompt\n' >"$CLOSE_RISK_TARGET/dirty-after-prompt.txt"
+	fi
+fi
+
+exec "$WTO_REAL_GIT" "$@"

@@ -44,11 +44,11 @@ The suite SHALL record the shell behavior behind DIV-D1 (T-SAF-01a: `close -y` a
 - **THEN** `test/divergences.txt` still lists exactly `DIV-D1`, `DIV-D2`, `DIV-D8a`
 
 ### Requirement: tmux and TTY coverage follows owner decision Option A
-tmux session naming, creation, attach/switch, and kill SHALL be characterized by the recording `tmux` stub (T-LAY-07a, T-DEL-06c, T-DEL-07a, T-SAF-04b). The change SHALL NOT add any test ID, build a pseudo-terminal helper, or start a real tmux server. T-TTY-01b and T-TTY-02c SHALL remain `planned #13`; T-DEL-07d, T-SAF-02d, and T-LAY-07b SHALL remain `planned #14`.
+At the time issue #10 was applied, tmux session naming, creation, attach/switch, and kill were characterized through the recording `tmux` stub, and PTY-only IDs were assigned to later parity work. The later rewrite slices SHALL be allowed to transition those IDs to `existing` after their exact owner-assigned tests pass; the characterization rule SHALL NOT freeze their status permanently.
 
 #### Scenario: PTY-only IDs untouched
-- **WHEN** the change is complete
-- **THEN** T-TTY-01b, T-TTY-02c, T-DEL-07d, T-SAF-02d, and T-LAY-07b keep their current owner status, and no `planned #10` entry exists beyond the 43 original IDs
+- **WHEN** a later rewrite slice implements and verifies one of the formerly planned #13/#14 IDs
+- **THEN** its status and exact test name may transition to `existing`, while the original #10 ownership boundary remains historical record
 
 #### Scenario: No real tmux
 - **WHEN** a characterization test of session naming or attach runs

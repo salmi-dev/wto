@@ -83,10 +83,8 @@ Help and error output SHALL follow the color rules of R-TTY-03. Every failure SH
 - **THEN** the binary exits 1 without a panic message
 
 ### Requirement: Temporary errors for deferred mutating commands
-Until implemented, a recognized mutating command SHALL fail with `error Not implemented yet: <command>` on stderr, empty stdout, and exit 1, without starting a process or changing files.
-
-In this stage, only `close` and `worktree close` remain deferred. `status`, `version`, `init`, `clone`, `tmux`, `new`, and `create` are implemented (including `worktree` aliases).
+All recognized mutating commands are implemented in this stage: `init`, `clone`, `new`, `create`, `tmux`, and `close` (including their supported `worktree` forms). No recognized mutating command SHALL return the temporary `Not implemented yet` outcome.
 
 #### Scenario: Deferred command
-- **WHEN** the user runs `wto close -y feature/x`
-- **THEN** exit status is 1, stderr contains `error Not implemented yet: close`, no process is started, and no file changes
+- **WHEN** the user runs `wto close` outside a managed repository
+- **THEN** the command enters close behavior and fails with the managed-repository requirement, not `Not implemented yet: close`

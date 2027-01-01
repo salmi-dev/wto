@@ -20,6 +20,7 @@
 //! `mutate` ever constructs a `std::process::Command` directly.
 
 pub mod clone;
+pub mod close;
 pub mod create;
 pub mod init;
 mod main_worktree;

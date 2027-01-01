@@ -15,6 +15,42 @@ setup() {
 	[ "$WTO" != "$(harness_repo_root)/wto" ] || skip "Rust-candidate-only new/create coverage"
 }
 
+@test "T-GRM-02b -y before/after create is accepted and a trailing -y is rejected as shell" {
+	characterization_make_managed
+	characterization_origin_add_branch feature/grammar-leading
+	characterization_origin_add_branch feature/grammar-local
+	cd "$FX_BASE"
+
+	run "$WTO" -y create feature/grammar-leading --no-tmux </dev/null
+	[ "$status" -eq 0 ]
+
+	run "$WTO" create -y feature/grammar-local --no-tmux </dev/null
+	[ "$status" -eq 0 ]
+
+	run "$WTO" create feature/grammar-local -y </dev/null
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Unknown create option: -y"* ]]
+}
+
+@test "T-GRM-02c -f after new is accepted and ignored" {
+	characterization_make_managed
+	cd "$FX_BASE"
+
+	run "$WTO" new -f feature/force-ignored --no-tmux </dev/null
+	[ "$status" -eq 0 ]
+	[ ! -e "$WTO_STUB_DIR/tmux.calls" ]
+}
+
+@test "T-GRM-02d -- terminates new option parsing for a hyphen branch" {
+	characterization_make_managed
+	cd "$FX_BASE"
+
+	run "$WTO" new -- -weird-branch --no-tmux </dev/null
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Invalid branch name: -weird-branch"* ]]
+	[[ "$output" != *"Unknown new option"* ]]
+}
+
 @test "T-GRM-04g omitted new branch prompts on stderr and reads stdin on the Rust candidate" {
 	characterization_make_managed
 	cd "$FX_BASE"
@@ -136,6 +172,38 @@ setup() {
 	[ "$status" -eq 0 ]
 	subcommands=$(characterization_tmux_subcommands | tr '\n' ' ')
 	[[ "$subcommands" == *"switch-client "* ]]
+}
+
+@test "T-DEL-02c recording Git argv covers mutating steps for new create and close" {
+	characterization_make_managed
+	characterization_origin_add_branch feature/record-create
+	harness_replace_shim git "$BATS_TEST_DIRNAME/fixtures/recording-git-forwarder"
+	cd "$FX_BASE"
+
+	run "$WTO" new -y feature/record-new --no-tmux </dev/null
+	[ "$status" -eq 0 ]
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		"--git-dir=$FX_BARE" fetch origin '+refs/heads/main:refs/remotes/origin/main'
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		"--git-dir=$FX_BARE" worktree add -b feature/record-new "$FX_BASE/feature/record-new" origin/main
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		-C "$FX_BASE/feature/record-new" push -u origin feature/record-new
+
+	: >"$WTO_STUB_DIR/git.calls"
+	run "$WTO" create -y feature/record-create --no-tmux </dev/null
+	[ "$status" -eq 0 ]
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		"--git-dir=$FX_BARE" fetch origin '+refs/heads/feature/record-create:refs/remotes/origin/feature/record-create'
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		"--git-dir=$FX_BARE" worktree add -b feature/record-create "$FX_BASE/feature/record-create" origin/feature/record-create
+
+	: >"$WTO_STUB_DIR/git.calls"
+	run "$WTO" close -y feature/record-new </dev/null
+	[ "$status" -eq 0 ]
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		"--git-dir=$FX_BARE" worktree remove "$FX_BASE/feature/record-new"
+	characterization_record_contains "$WTO_STUB_DIR/git.calls" \
+		"--git-dir=$FX_BARE" branch -D feature/record-new
 }
 
 @test "T-STR-04c (new/create) missing tmux for requested --tmux fails after git mutation and keeps created artifacts" {

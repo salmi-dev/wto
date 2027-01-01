@@ -57,7 +57,7 @@ Status: BASELINE, with `-y` qualified by D1/D1a (`close`, R-SAF-01, R-SAF-02; T-
 Verification:
 - T-TTY-04a · existing · "T-TTY-04a clone without -y: a piped n skips the main worktree and an empty answer creates it" (`clone` without `-y`: piped `n` skips the main worktree, empty answer creates it)
 - T-TTY-04b · existing · "T-TTY-04b prompt text appears on stderr and not on stdout" (prompt text appears on stderr and not on stdout)
-- T-TTY-04c · planned #14 · `close` with stdin closed (`</dev/null`) aborts with `Close aborted.` and exit 1
+- T-TTY-04c · existing · "T-TTY-04c close with stdin closed aborts at the default-no prompt"
 
 #### Scenario: EOF at a confirmation
 - **WHEN** a confirmation with default no is reached and stdin is closed
@@ -69,7 +69,7 @@ Commands given all required arguments and `-y` (for example `new -y <branch>`, `
 Status: BASELINE.
 
 Verification:
-- T-TTY-05a · planned #14 · each listed command runs with stdin closed and no pseudo-terminal, and finishes without prompting
+- T-TTY-05a · existing · "T-TTY-05a explicit -y clone/new/create/close command paths finish with stdin closed"
 - NG-06 · non-goal · raw-mode/TUI behavior (Phase 4)
 
 #### Scenario: Agent invocation

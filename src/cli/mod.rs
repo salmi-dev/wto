@@ -276,7 +276,12 @@ fn dispatch_subcommand(
         }
         Some(("tmux", sub_matches)) => tmux_outcome(catch_all(sub_matches), ctx),
         Some(("version", _)) => version_outcome(ctx),
-        Some(("close", _)) => deferred(ctx, "close"),
+        Some(("close", sub_matches)) => close_outcome(
+            catch_all(sub_matches),
+            leading_assume_yes(matches),
+            matches.get_flag("force"),
+            ctx,
+        ),
         Some(("agent", sub_matches)) => agent_outcome(catch_all(sub_matches), ctx),
         Some(("worktree", sub_matches)) => dispatch_worktree(matches, sub_matches, ctx),
         Some((word, _)) => unknown_command(word, ctx),
@@ -312,7 +317,12 @@ fn dispatch_worktree(root_matches: &ArgMatches, matches: &ArgMatches, ctx: &Cont
         ),
         Some(("tmux", sub_matches)) => tmux_outcome(catch_all(sub_matches), ctx),
         Some(("version", _)) => version_outcome(ctx),
-        Some(("close", _)) => deferred(ctx, "close"),
+        Some(("close", sub_matches)) => close_outcome(
+            catch_all(sub_matches),
+            leading_assume_yes(root_matches),
+            root_matches.get_flag("force"),
+            ctx,
+        ),
         Some(("agent", sub_matches)) => agent_outcome(catch_all(sub_matches), ctx),
         Some((word, _)) => unknown_worktree_command(word, ctx),
     }
@@ -440,6 +450,29 @@ fn tmux_outcome(args: Vec<OsString>, ctx: &Context) -> Outcome {
     )
 }
 
+/// `close [main|#<n>|<branch>]` / `worktree close [...]` (D1/D1a/D6/D7):
+/// delegates to the final mutating command implementation.
+fn close_outcome(
+    args: Vec<OsString>,
+    leading_yes: bool,
+    leading_force: bool,
+    ctx: &Context,
+) -> Outcome {
+    let mut prompter = crate::mutate::prompt::StdPrompter::new();
+    crate::mutate::close::run(
+        args,
+        leading_yes,
+        leading_force,
+        ctx.color,
+        &ctx.cwd,
+        &ctx.programs.git,
+        &ctx.programs.tmux,
+        OsStr::new("fzf"),
+        &ctx.programs.extra_env,
+        &mut prompter,
+    )
+}
+
 /// `agent` (R-GRM-07, R-GRM-09): any argument is a usage error; otherwise
 /// the agent guide is printed and the command succeeds (this command is
 /// fully implemented, never deferred).
@@ -460,12 +493,6 @@ fn version_outcome(ctx: &Context) -> Outcome {
     } else {
         Outcome::ok(format!("{}\n", text::VERSION))
     }
-}
-
-/// A recognized command not implemented in the current mutating-parity
-/// slice: no process is started and nothing is mutated.
-fn deferred(ctx: &Context, command: &str) -> Outcome {
-    Outcome::err(error_line(ctx, &format!("Not implemented yet: {command}")))
 }
 
 /// R-GRM-08: an unrecognized top-level command word.
